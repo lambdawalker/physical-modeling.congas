@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101619">
+<title>Cuero · The conga family</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f2e9;--sea:#61e5c8;--gold:#ffb776;--soft:#b0c2c4;--border:#38474c}
+*{box-sizing:border-box}body{margin:0;background:#101619;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main,nav,footer{max-width:1220px;width:90%;margin:auto}nav,footer,section{border-bottom:1px solid var(--border)}
+nav,footer,.row{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}nav{padding:20px 0;justify-content:space-between}
+nav b,.eyebrow{font-size:.79rem;font-weight:770;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+nav b{font-size:1.25rem}nav svg{margin-left:.3rem;vertical-align:middle}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:var(--gold)}
+nav a{font-size:.9rem;text-decoration:none}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.05;letter-spacing:-.035em}
+h1{font-size:clamp(3rem,5.4vw,5.6rem);font-weight:700}h2{font-size:clamp(1.85rem,3.1vw,3rem)}
+h3{font-size:1.4rem;color:var(--gold)}p{color:var(--soft);max-width:63ch}strong{color:var(--ink)}
+section{padding:clamp(36px,5vw,68px) 0;display:grid;gap:26px;align-items:center}
+.hero{grid-template-columns:4fr 6fr;gap:4%}.hero>div,.text{display:grid;gap:22px;min-width:0}
+img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--border)}
+audio{width:100%;max-width:520px;height:40px;min-width:0}
+.action{display:inline-block;background:var(--sea);color:#102526;border-radius:7px;padding:12px 20px;text-decoration:none;font-weight:750}
+.action:hover{background:var(--gold);color:#101619}
+.pads{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+button{border:1px solid #46585e;border-radius:9px;min-height:78px;text-align:left;font:600 1rem system-ui;color:var(--ink);padding:12px 16px;background:#1a2328;cursor:pointer;touch-action:manipulation}
+button span,.label{font:600 .8rem/1.5 ui-monospace,monospace;color:var(--sea);display:block;margin:0 0 7px}
+button:hover{background:#263538;border-color:var(--sea)}button.active{background:var(--gold);color:#101619}button.active span{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.pair{grid-template-columns:1fr 1fr;gap:5%}
+figure{margin:0;min-width:0}figcaption{color:var(--soft);font-size:.88rem;padding-top:10px}
+.trios{display:grid;gap:12px;padding:24px;background:#182226;border-radius:10px}
+.trios div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;flex-wrap:wrap}
+.trios code{color:var(--gold);font-size:1.05rem}footer{border:none;padding:28px 0 60px;justify-content:space-between;font-size:.9rem}
+@media(max-width:860px){.hero,.pair{grid-template-columns:1fr;gap:32px}.pads{grid-template-columns:repeat(3,1fr)}.hero p{max-width:unset}button{padding:9px}}
+@media(max-width:540px){.pads{grid-template-columns:repeat(2,1fr)}.row{gap:14px}nav{gap:6px}button{font-size:.93rem}.trios{padding:16px}audio{max-width:100%}}
+</style>
+</head>
+<body>
+<nav><b>Cuero<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path stroke="#61e5c8" stroke-width="4" d="M3 20V10 M10 20V6 M17 20V1"/></svg></b>
+<div class="row"><a href="#hands">Play strokes</a><a href="#kits">Compare trios</a><a href="https://github.com/lambdawalker/physical-modeling.congas">GitHub ↗</a></div></nav>
+<main>
+<section class="hero">
+<div>
+<p class="eyebrow">VST3 &nbsp; / &nbsp; Standalone</p>
+<h1>The conga family</h1>
+<p>Build a rack of up to seven physically modeled drums. Shape each stroke with the position, pressure and release of your hand.</p>
+<div class="row"><a class="action" href="https://github.com/lambdawalker/physical-modeling.congas/actions/workflows/release.yml">Get a build ↗</a><a href="../Source/standalone/PLAY.txt">Player guide</a></div>
+<div><span class="label">EIGHT BARS &nbsp; / &nbsp; 100 BPM</span>
+<audio controls preload="metadata" src="../Demos/Cuero.wav" aria-label="Cuero trio performance"></audio>
+<div><a href="../Demos/Cuero.mid" download>Download this MIDI performance</a></div></div>
+</div>
+<figure><a href="../Screenshots/Viewport.png"><img alt="Cuero with an 11¾ inch conga, 12½ inch tumba and 11 inch quinto" src="../Screenshots/Viewport.png" width="1120" height="800"></a></figure>
+</section>
+<section id="hands">
+<p class="eyebrow">01 &nbsp; / &nbsp; The playing hand</p>
+<h2>Tap a stroke</h2>
+<p>Play <strong>W E R E W E Q Q</strong> as even eighth notes. Listen for the contrast between the dry slap and the two open tones at the end. Each pad plays a short render from the Classic conga. The choke example closes an open tone after 65 ms.</p>
+<div id="pads" class="pads" role="group" aria-label="Stroke examples"></div>
+<div class="row"><span id="now" role="status">Choose a pad or press a letter.</span><a href="../Demos/Strokes.wav">Hear the full sequence</a></div>
+</section>
+<section class="pair" id="kits">
+<div class="text"><p class="eyebrow">02 &nbsp; / &nbsp; The rack</p>
+<h2>Three ways to tune a trio</h2><p>Listen from the tumba up to the quinto in each group. Classic starts at 0 seconds, Studio at 3.3 and Stand at 6.6. The softer attack and long ring of a low tuning leave more space between accents.</p>
+<a href="../Screenshots/Profiles.png">Browse all 27 profiles</a></div>
+<div class="trios">
+<div><strong>Classic</strong> <code>195 · 249 · 305 Hz</code></div>
+<div><strong>Studio</strong> <code>219 · 264 · 388 Hz</code></div>
+<div><strong>Stand</strong> <code>148 · 158 · 173 Hz</code></div>
+<audio controls preload="metadata" src="../Demos/Trios.wav" aria-label="Classic, Studio and Stand trios"></audio>
+</div></section>
+<section class="pair">
+<figure><a href="../Screenshots/Steps.png"><img alt="Cuero's two-bar pattern editor and seven-drum rack" src="../Screenshots/Steps.png" width="1120" height="800"></a><figcaption>Each cell holds a stroke, velocity and timing offset.</figcaption></figure>
+<div class="text"><p class="eyebrow">03 &nbsp; / &nbsp; Phrase building</p><h2>From one hit to two bars</h2>
+<p>In Cuero press <strong>X</strong> for a marcha or <strong>C</strong> for a two-drum answer. In Steps, click a blank cell to add a stroke. Right-click to take it out. Drag your MIDI into the DAW or save it with the kit.</p>
+<p>In Release, start at 80% pressure and open over 45 ms. Raise the hold time to hear the tone shorten as your hand absorbs more energy.</p>
+<a href="https://github.com/lambdawalker/physical-modeling.congas/blob/main/docs/Model.md">Read the model and listening notes ↗</a>
+</div></section>
+</main>
+<footer><span>Cuero 1.0.0 &nbsp; / &nbsp; Linux · Windows · macOS</span><a href="https://github.com/lambdawalker/physical-modeling.congas#install">Installation and MIDI map ↗</a></footer>
+<script>
+const labels=['Open tone','Heel','Toe / tip','Closed slap','Bass','Muted tone','Open slap','Touch','Rim','Choke','Press bend','Flam','Muted slap','Shell tap','Finger rub']
+const keys='QWERTYUIOP', now=document.getElementById('now'), pads=document.getElementById('pads')
+const src='../Demos/Strokes.wav'
+let context,buffer,active,timer,serial=0
+const fallback=new Audio(src)
+async function strike(i){
+  const call=++serial
+  if(active)active.classList.remove('active')
+  active=pads.children[i]
+  active.classList.add('active')
+  clearTimeout(timer)
+  timer=setTimeout(()=>active.classList.remove('active'),230)
+  now.textContent=labels[i]
+  try{
+    context??=new AudioContext()
+    if(context.state==='suspended')await context.resume()
+    buffer??=fetch(src).then(r=>r.arrayBuffer()).then(raw=>context.decodeAudioData(raw))
+    const clip=await buffer
+    if(serial!==call)return
+    const voice=context.createBufferSource()
+    voice.buffer=clip
+    voice.connect(context.destination)
+    voice.start(0,i,.998)
+  }catch{
+    if(serial!==call)return
+    fallback.currentTime=i
+    fallback.ontimeupdate=()=>{if(fallback.currentTime>=i+.94)fallback.pause()}
+    try{await fallback.play()}catch{now.textContent='Use the full sequence link to hear the examples.'}
+  }
+}
+labels.forEach((name,i)=>{
+  const button=document.createElement('button')
+  const hint=document.createElement('span')
+  hint.textContent=(keys[i]?keys[i]+'  /  ':'')+'MIDI '+(i<12?36+i:24+i-12)
+  button.append(hint,document.createTextNode(name))
+  button.onclick=()=>strike(i)
+  pads.append(button)
+})
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  const k=keys.indexOf(e.key.toUpperCase())
+  if(k>=0)strike(k)
+})
+</script>
+</body>
+</html>

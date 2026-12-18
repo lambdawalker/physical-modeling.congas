@@ -1,0 +1,86 @@
+# Cuero
+
+A physically modeled conga family for VST3 and standalone performance. Start with a conga, tumba and quinto. Add up to four more drums, from a pocket drum and a requinto to a 14-inch super tumba. All 27 profiles use the same synthesis engine. There is no sample library to install.
+
+[Hear eight bars](Demos/Cuero.wav) · [Download the MIDI](Demos/Cuero.mid) · [Compare three tunings](Demos/Trios.wav) · [Player guide](Source/standalone/PLAY.txt) · [Model and measurements](docs/Model.md)
+
+![Cuero's three default drums, hand controls, articulation selector and playable keyboard](Screenshots/Viewport.png)
+
+## First minute
+
+1. Tap **Q** for an open conga, **A** for the low answer and **R** for a closed slap. Play **W E R E W E Q Q** as straight eighth notes. That gives you heel, toe, slap, toe, heel, toe and two open tones.
+2. Press **X** for two bars of marcha. **C V B N M** play the other five phrases. A DAW may reserve some letter keys. MIDI and the on-screen piano also work.
+3. Try **Library → Studio trio** for a higher tuning or **Stand trio** for a lower, longer ring. **Five-drum family** adds the requinto and super tumba. Loading a factory arrangement replaces the current controls and edited groove. Save the current kit first if you want to keep it.
+4. Click a drum number to select it and its computer keyboard pair. Click the profile name for the [alphabetical picker](Screenshots/Profiles.png). Drag the key bed sideways to reach high notes. The first key of each octave plays the selected articulation. Click the stroke name to audition it.
+5. In **Release**, set pressure near 80%, final pressure at zero, hold near 5 ms and release near 45 ms. Compare that with a hold of 180 ms. Move CC1 during a stroke to take over damping.
+
+The view responds to rotation, zoom, center, head and rim clicks. Right-click for a slap or a muted center. Drag a microphone to adjust angle and distance. The cube switches between the 3D rack and a lighter pad view. The other icons control vibration, hands and microphones. The Play page puts the variation controls next to their targets.
+
+## Install
+
+Get a completed [Actions build](https://github.com/lambdawalker/physical-modeling.congas/actions/workflows/release.yml) or use a [tagged release](https://github.com/lambdawalker/physical-modeling.congas/releases) when available. The `cuero-packages` artifact holds Linux and Windows installers and the three portable standalone archives. The `cuero-macos-installer` artifact contains the Mac installer. The `listening-guide` artifact opens offline in a browser. GitHub requires sign-in to download workflow artifacts.
+
+| System | Install | Standalone |
+|---|---|---|
+| Linux x86-64 | Use `sudo apt install ./Cuero-1.0.0-Linux-amd64.deb` on Debian or Ubuntu, or extract the VST3 ZIP to `~/.vst3`. Change the package path with `sudo dpkg-reconfigure cuero-congas`. | Run `cuero` or unpack the tarball and keep SDL2 beside the executable. |
+| Windows x64 | Run the unsigned Setup executable. Choose a writable VST3 folder your host scans. | Run Cuero from the Start menu or extract the portable ZIP with its DLL. |
+| macOS 11+ on Intel or Apple silicon | Open the DMG and run Install Cuero. The installer is ad hoc signed and unnotarized. | Run `~/Applications/Cuero.app` or unpack the universal app ZIP. |
+
+Rescan the chosen VST3 folder. **Cuero** mixes stereo. **Cuero Multi** sends drums 1–7 to stereo pairs 1–7 and the wet room to pair 8. Enable extra buses in the DAW. Both editions share the same controls. Standalone MIDI uses ALSA, WinMM or Core MIDI. The standalone app requests stereo audio at 48 kHz.
+
+## Note map
+
+Conga, tumba and quinto start on MIDI **36**, **48** and **60**. The four additional drums start on **72**, **84**, **96** and **108**. A note's octave selects the drum regardless of MIDI channel. Host octave labels vary.
+
+| Offset | Stroke | First row | Second row |
+|---|---|---|---|
+| 0 | Selector, initially open | Q | A |
+| 1 | Heel | W | S |
+| 2 | Toe or fingertip | E | D |
+| 3 | Closed slap | R | F |
+| 4 | Bass | T | G |
+| 5 | Muted tone | Y | H |
+| 6 | Open slap | U | J |
+| 7 | Touch | I | K |
+| 8 | Rim | O | L |
+| 9 | Choke | P | Z |
+| 10 | Press bend | piano or MIDI | piano or MIDI |
+| 11 | Flam | piano or MIDI | piano or MIDI |
+
+Notes **24–27** use channels 1–7 to address the drum directly. They trigger muted slap, shell tap, finger rub and fixed open in that order. Each of the 15 selector positions is also available in pad view. Choke silences residual vibration on that drum. Note-off lets it ring.
+
+Notes **30–35** play Marcha, Son 2-3, Son 3-2, Bolero, Cha-cha and Guaguancó. These are two-bar playing studies. The [Steps editor](Screenshots/Steps.png) uses 32 sixteenth notes per drum. Click an empty cell to insert the selected stroke, right-click to erase, then change velocity or timing. A first edit copies the current factory pattern. **Groove** switches between internal tempo and the host transport. The six trigger notes always recall the original phrases. Use the loop to hear your edited pattern.
+
+## Controllers and recall
+
+| CC | Function |
+|---|---|
+| 1 | Hand pressure, with a 5 ms live takeover |
+| 7, 10 | Level and pan |
+| 20, 21 | Strike radius and hand angle |
+| 22–25 | Release time, hold, final pressure, curve |
+| 26 | Articulation by `floor(value × 15 / 128)`, in selector order |
+| 27–29 | Hand choice, palm cup, finger snap |
+| 64 | Additional damping when unassigned. Channel pressure and key pressure also damp the head. |
+
+Factory controllers follow each drum's channel. **Library → MIDI Learn** binds the next touched parameter to a CC number across channels. Up to 16 learned assignments override conflicting factory controls. **Clear MIDI assignments** restores the factory map if enabled.
+
+Library stores eight numbered kits under `~/.cuero` or the Windows user profile. They include drum settings, the grid and MIDI assignments. **Drag or save MIDI** writes a two-bar file there with the current swing and microtiming. Open notes use key 27 to play correctly when the articulation slider changes. Import it on a track that preserves MIDI channels.
+
+## Build and verify
+
+Clone with `git clone --recursive` or initialize an existing checkout with `git submodule update --init --recursive`. The Linux plug-in needs a C++20 compiler, GNU Make, pkg-config, Cairo, X11/XCB, Xext, Xrandr, OpenGL and EGL development files. The Linux graphics build targets SSE4.2. The [workflow](.github/workflows/release.yml) lists the Ubuntu packages, compiler and pinned cross-build dependencies.
+
+```sh
+make -C Source -j2 vst3
+make -C Source -j2 MULTI=1 vst3
+scripts/test.sh
+python3 scripts/check-vst3.py bin
+python3 Source/tools/demo.py
+```
+
+The two bundles appear under `bin/`. Run `python3 Source/tests/host.py bin/Cuero.vst3` with Pedalboard, mido and NumPy to check the hosted instrument. The C++ tests cover all profiles, stroke selection, control changes, output buses, timing, rates, kit recall and interaction geometry. [Measurement instructions](docs/Model.md) describe the optional analysis tools.
+
+For portable builds on Linux, install the workflow toolchain and `uv`, set `DEPS` to a new temporary directory, run `Source/standalone/setup.sh` once, then `scripts/build.sh` and `packaging/linux-windows.sh`. The native macOS job combines the two architectures and checks both VST3s and the installer. Pushing to main builds artifacts. A matching version tag is required for publishing release assets. Run `scripts/site.sh` for the static listening guide and a self-contained `Downloads/Cuero-Listening-Guide.html` that works offline. The Pages workflow is a manual deployment.
+
+Built with [DPF](https://github.com/DISTRHO/DPF), [bgfx](https://github.com/bkaradzic/bgfx) and SDL2. The Linux VST3 uses an off-screen bgfx view. Standalone apps and the portable plug-in editors draw the same 3D geometry in software. Audio runs independently. See [LICENSE](LICENSE) and the third-party notices in the packages.
