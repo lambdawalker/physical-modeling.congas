@@ -84,3 +84,7 @@ The two bundles appear under `bin/`. Run `python3 Source/tests/host.py bin/Cuero
 For portable builds on Linux, install the workflow toolchain and `uv`, set `DEPS` to a new temporary directory, run `Source/standalone/setup.sh` once, then `scripts/build.sh` and `packaging/linux-windows.sh`. The native macOS job combines the two architectures and checks both VST3s and the installer. Pushing to main builds artifacts. A matching version tag is required for publishing release assets. Run `scripts/site.sh` for the static listening guide and a self-contained `Downloads/Cuero-Listening-Guide.html` that works offline. The Pages workflow is a manual deployment.
 
 Built with [DPF](https://github.com/DISTRHO/DPF), [bgfx](https://github.com/bkaradzic/bgfx) and SDL2. The Linux VST3 uses an off-screen bgfx view. Standalone apps and the portable plug-in editors draw the same 3D geometry in software. Audio runs independently. See [LICENSE](LICENSE) and the third-party notices in the packages.
+
+## Shared Pulso dependencies
+
+After cloning or pulling, run `git submodule update --init --recursive` from this repository. The product pins [Common](https://github.com/lambdawalker/physical-modeling.pulso.common) for DSP, MIDI, editor and build code and [Art](https://github.com/lambdawalker/physical-modeling.pulso.art) for procedural 3D models. Both are build-time dependencies under `Source/vendor/pulso/`. No separate library installation is needed to play the instrument.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include "vendor/pulso/common/include/pm/dsp/resonators.hpp"
 #include "Modes.hpp"
 #include "Controls.hpp"
 
@@ -34,24 +35,7 @@ constexpr Strike technique[]={
 };
 static_assert(std::size(technique)==strokes);
 // Damped quadrature rotations. Changing pitch or loss preserves modal energy.
-struct Mode {
-    double x=0,y=0,hz=0,c=1,s=0,loss=1,rotation=0,sensitivity=0;
-    void tune(double f,double t60,double rate){
-        hz=f;rotation=2*pi*f/rate;
-        loss=std::exp(-6.907755/(std::max(.009,t60)*rate));
-        c=std::cos(rotation);s=std::sin(rotation);
-    }
-    double tick(double pressure,double bend){
-        // Small orthogonal phase increment for time varying head tension.
-        double a=rotation*bend;
-        double dc=1-.5*a*a,ds=a*(1.-a*a/6.);
-        double cs=c*dc-s*ds,sn=s*dc+c*ds;
-        double decay=loss*std::max(0.,1.-pressure*sensitivity);
-        double v=x*cs-y*sn;
-        y=(y*cs+x*sn)*decay;x=v*decay;
-        return x;
-    }
-};
+using Mode = pm::dsp::MembraneMode;
 // Frequencies of three secondary modes, relative strike weights and
 // transient drive for open tones. Heights are fitted through the contact
 // model, so these weights need not equal the measured spectral ratios.
