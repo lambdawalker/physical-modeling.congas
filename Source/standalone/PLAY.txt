@@ -1,0 +1,45 @@
+Cuero 1.0.0   /   Tumbadoras
+
+Start with Q for the conga, A for the tumba and X for two bars of marcha.
+Try W E R E W E Q Q as even eighth notes. Use the first letter of each
+row to audition the selected articulation. P and Z choke a ringing head.
+
+  Q W E R T Y U I O P    first drum of the visible pair
+  A S D F G H J K L Z    second drum
+  X C V B N M            Marcha, Son 2-3, Son 3-2, Bolero, Cha-cha, Guaguanco
+
+Click the numbered slots to add or select drums. The pairs start at 1, 3,
+5 and 7. Drag the keys sideways or scroll to reveal the rest of a long rack.
+Click the name to pick a profile. Library offers Studio, Stand and Classic
+trios and a five-drum family. It also saves eight user kits in ~/.cuero.
+
+Drag the view to turn the drums. Scroll to zoom. Hit the center for bass,
+the head for the selected stroke or the rim for an accent. Right-click for
+a slap or a muted center. Drag a microphone to change its distance and angle.
+The four icons switch the 3D view to pads, vibration, hands and microphones.
+Use the small switches on Play to bypass individual amounts of variation.
+
+MIDI notes 36-119 are seven chromatic octaves. Per octave the offsets are
+0 selected stroke (initially open), 1 heel, 2 toe, 3 closed slap, 4 bass,
+5 muted tone, 6 open slap, 7 touch, 8 rim, 9 choke, 10 press bend, 11 flam.
+Notes 24, 25 and 26 add muted slap, shell tap and finger rub on channels 1-7.
+Note 27 on the same channels always plays open. Notes 30 through 35 trigger
+the six two-bar phrases. Note numbers agree across
+hosts that use different names for middle C. Note-off lets the drum decay.
+
+Each drum listens to controllers on the corresponding channel. CC1 sets hand
+pressure. CC20 moves the strike and CC21 changes angle. CC22-25 control
+opening time, hold, final pressure and curve. CC26 selects one of 15 strokes
+in equal bands. CC27-29 set hand, cup and snap. CC7 and CC10 set level and
+pan. CC64 or pressure damps a head. Custom assignments take priority.
+To learn a CC, choose Library > MIDI Learn, touch a control, then move a knob.
+
+Set pressure high, release to zero, then compare long and short holds.
+In Steps, click a blank cell to insert the current stroke, right-click to
+clear, and edit velocity and timing. Switch bars to reach all 32 steps.
+Choose an internal loop or host sync in Groove. Export writes a two-bar
+MIDI file under ~/.cuero. Exported open strokes use note 27. Cuero Multi
+routes pairs 1-7 to the drums and pair 8 to the room.
+
+Project and build instructions
+https://github.com/lambdawalker/physical-modeling.congas

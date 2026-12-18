@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cuero
+Comment=Play a physically modeled congas rack
+Exec=/usr/bin/cuero
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;Music;

@@ -1,0 +1,7 @@
+Template: cuero-congas/vst3-dir
+Type: string
+Default: /usr/lib/vst3
+Description: Where should Cuero install its VST3 plug-ins?
+ Enter the absolute folder your DAW scans for VST3 instruments. The installer
+ will place links to Cuero and Cuero Multi there. Use /usr/lib/vst3 for
+ the standard system location. The standalone app is installed separately.

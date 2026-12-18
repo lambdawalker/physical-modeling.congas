@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: MIT
+#include "DistrhoPlugin.hpp"
+#include "Engine.hpp"
+#include "MidiOrder.hpp"
+START_NAMESPACE_DISTRHO
+class Cuero final : public Plugin {
+    Engine engine;
+    MidiOrder<MidiEvent> midi;
+public:
+    Cuero():Plugin(total,0,0){}
+    const char* getLabel() const override{return "Cuero";}
+    const char* getMaker() const override{return "Cuero";}
+    const char* getLicense() const override{return "MIT";}
+    uint32_t getVersion() const override{return d_version(1,0,0);}
+#ifdef CUERO_MULTI
+    void initPortGroup(uint32_t i,PortGroup& g) override{
+        const char* names[]={"Drum_1","Drum_2","Drum_3","Drum_4","Drum_5","Drum_6","Drum_7","Room"};
+        g.name=g.symbol=names[i];
+    }
+    void initAudioPort(bool,uint32_t i,AudioPort& p) override{
+        char name[32];snprintf(name,sizeof name,"Output_%u",i+1);
+        p.groupId=i/2;p.name=p.symbol=name;
+    }
+#endif
+    void initParameter(uint32_t i,Parameter& a) override{
+        auto k=spec(i);
+        char name[80],symbol[80];
+        if(i<slotsId){
+            snprintf(name,sizeof name,"Drum %d %s",slotOf(i)+1,k.name);
+            snprintf(symbol,sizeof symbol,"drum%d_%s",slotOf(i)+1,k.symbol);
+        }else{
+            snprintf(name,sizeof name,"%s",k.name);
+            snprintf(symbol,sizeof symbol,"%s_%u",k.symbol,i);
+        }
+        a.name=name;a.symbol=symbol;a.unit=k.unit;
+        a.hints=meter(i)?kParameterIsOutput|kParameterIsHidden:kParameterIsAutomatable;
+        if(i>=globalEnd)a.hints|=kParameterIsHidden;
+        if(discrete(i))a.hints|=kParameterIsInteger;
+        a.ranges.min=k.low;a.ranges.max=k.high;a.ranges.def=k.start;
+        bool profile=i<slotsId&&i%stride==Profile;
+        if(k.choices||profile){
+            int n=int(k.high)+1;
+            a.enumValues.count=n;a.enumValues.restrictedMode=true;
+            auto* items=new ParameterEnumerationValue[n];a.enumValues.values=items;
+            for(int j=0;j<n;j++){
+                items[j].value=j;items[j].label=profile?drums[j].name:k.choices[j];
+            }
+        }
+    }
+    float getParameterValue(uint32_t i) const override{return engine.getParameterValue(i);}
+    void setParameterValue(uint32_t i,float v) override{engine.setParameterValue(i,v);}
+    void activate() override{engine.activate();}
+    void run(const float** in,float** out,uint32_t n,const MidiEvent* events,uint32_t count) override{
+        auto& pos=getTimePosition();auto& b=pos.bbt;
+        bool valid=b.valid&&b.ticksPerBeat>0;
+        engine.run(in,out,n,midi.prepare(events,count),count,getSampleRate(),valid?b.beatsPerMinute:0,
+            valid?(b.bar-1)*b.beatsPerBar+b.beat-1+b.tick/b.ticksPerBeat:0,pos.playing,DISTRHO_PLUGIN_NUM_OUTPUTS==16);
+        if(engine.changes.any())for(int i=0;i<globalEnd;i++)
+            if(engine.changes[i])requestParameterValueChange(i,engine.a[i]);
+    }
+};
+Plugin* createPlugin(){return new Cuero;}
+END_NAMESPACE_DISTRHO
