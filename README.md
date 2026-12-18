@@ -6,6 +6,14 @@ A physically modeled conga family for VST3 and standalone performance. Start wit
 
 ![Cuero's three default drums, hand controls, articulation selector and playable keyboard](Screenshots/Viewport.png)
 
+## Editing controls
+
+The top bar shows the full preset name and an abbreviation on each numbered slot. The piano shows note names and octaves alongside the typing shortcuts. MIDI note 60 is C4.
+
+Drag a knob up or down. Click its number once to type in the displayed unit. Press **Enter** to apply or **Esc** to cancel. A dim **CC --** is unassigned. Click any CC badge, type a controller number from 0 to 119 and press **Enter**. Press **Delete** while editing a badge to clear its override and restore any available factory mapping.
+
+The teal knob varies the adjacent value on each hit. A depth of 25% allows a change of up to a quarter of the full range in either direction. On a 0–100 scale, 60 can become 35–85 and 95 can become 70–100. At 0% the value stays fixed. At 100% the whole range is available. The small switch bypasses and restores the depth. Existing projects keep their parameter values. Nonzero variation may sound wider than in earlier versions.
+
 ## First minute
 
 1. Tap **Q** for an open conga, **A** for the low answer and **R** for a closed slap. Play **W E R E W E Q Q** as straight eighth notes. That gives you heel, toe, slap, toe, heel, toe and two open tones.
@@ -65,7 +73,7 @@ Notes **30–35** play Marcha, Son 2-3, Son 3-2, Bolero, Cha-cha and Guaguancó.
 
 Factory controllers follow each drum's channel. **Library → MIDI Learn** binds the next touched parameter to a CC number across channels. Up to 16 learned assignments override conflicting factory controls. **Clear MIDI assignments** restores the factory map if enabled.
 
-Library stores eight numbered kits under `~/.cuero` or the Windows user profile. They include drum settings, the grid and MIDI assignments. **Drag or save MIDI** writes a two-bar file there with the current swing and microtiming. Open notes use key 27 to play correctly when the articulation slider changes. Import it on a track that preserves MIDI channels.
+Library stores eight numbered kits under `~/.cuero` or the Windows user profile. They include drum settings, the grid and MIDI assignments. **Drag or save MIDI** writes a two-bar file there with the current swing and microtiming. Open notes use key 27 to play correctly when the articulation knob changes. Import it on a track that preserves MIDI channels.
 
 ## Build and verify
 

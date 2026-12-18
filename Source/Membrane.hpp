@@ -3,6 +3,7 @@
 #include "vendor/pulso/common/include/pm/dsp/resonators.hpp"
 #include "vendor/pulso/common/include/pm/dsp/radial_modes.hpp"
 #include "Controls.hpp"
+#include "vendor/pulso/common/include/pm/dsp/variation.hpp"
 
 namespace sound {
 using pm::dsp::modes;
@@ -131,30 +132,38 @@ struct Voice {
         drift=drift*.63+randSigned()*.37;
         double fatigue=std::min(1.,repeat++/18.);
         double side=left?-1:1;
+        auto vary=[&](int field,int depth){
+            const auto& k=fields[field];
+            return pm::dsp::varied(p[field],k.low,k.high,p[depth],randSigned());
+        };
+        // Apply level to the impulse mix, keeping membrane stretch independent of fader gain.
+        const double level=gain(vary(Volume,VVolume)-p[Volume]);
         double force=std::pow(v,.38+.013*a[VelocityCurve])*(1+side*a[Accent]*.0025)
-                    *(1-fatigue*a[Fatigue]*.004)*gain(p[VVolume]*.065*randSigned());
+                    *(1-fatigue*a[Fatigue]*.004);
         // Two hands alternate their contact patches, with slow drift and
         // independent timing/position errors on top of velocity.
-        double r=std::clamp(h.r+(p[Position]-50)*.0085+p[VPosition]*.0016*randSigned()
+        double r=std::clamp(h.r+(vary(Position,VPosition)-50)*.0085
                    +.002*a[Drift]*drift+.00042*side*a[Accent],.018,.987);
-        double angle=std::clamp((p[Angle]+p[VAngle]*.26*randSigned())*pi/180.,0.,1.48);
-        double firmness=limit(.01*p[Firm]+.0029*p[VFirm]*randSigned()+.24*(v-.6));
+        double angle=std::clamp(vary(Angle,VAngle)*pi/180.,0.,1.48);
+        double firmness=limit(.01*vary(Firm,VFirm)+.24*(v-.6));
         double area=h.area*(.35+.013*p[Span])*(1.13-.49*std::sin(angle));
         double cup=.01*p[Cup],snap=.01*p[Snap];
-        f0=pitch(p)*std::exp2(.00041*p[VTune]*randSigned());
-        tail=model(p).decay*.01*p[Decay]*(1+.004*p[VDecay]*randSigned());
+        // The editor displays tuning in Hz. The +/-12 st limits are half and twice the reference.
+        const double nominal=pitch(p),reference=nominal*std::exp2(-p[Tune]/12.);
+        f0=pm::dsp::varied(nominal,.5*reference,2*reference,p[VTune],randSigned());
+        tail=model(p).decay*.01*vary(Decay,VDecay);
         tail*=skin(p)==Thick?.87:skin(p)==Fibre?1.09:1.;
         if(fit)tail*=fit->rings;
         contact=p[Contact]*.01;
         tune(p,a,rate);
-        grip=from=limit(.01*p[Pressure]+.0025*p[VPressure]*randSigned());
+        grip=from=.01*vary(Pressure,VPressure);
         held=h.hold;to=p[FinalGrip]*.01;
-        wait=.001*p[Delay];length=std::max(.001,p[Release]*.001*(1+.005*p[ReleaseVar]*randSigned()));
+        wait=.001*p[Delay];length=.001*vary(Release,ReleaseVar);
         curve=p[Curve];at=0;
         stretch=(.007+.039*v*v)*force/(.7+area);
         tight=std::exp(-1./(.024*rate));
         age=0;alive=int(rate*std::clamp(1.7*tail+.6,1.,5.));lastArt=art;
-        double power=force*h.power;
+        double power=force*h.power*level;
         double tone=power*(art==Open?1.32:1.)*h.tone*(1-.24*grip);
         // Spatially integrate the fingertip footprint and project two
         // separated contacts onto signed, persistent mode states.

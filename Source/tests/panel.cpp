@@ -12,6 +12,24 @@ int main(){
     auto click=[&](ui::Rect r,bool right=false){
         p.down(r.cx(),r.cy(),right,-1,write);p.up(r.cx(),r.cy(),write);
     };
+    auto enter=[&](ui::Rect r,const char* value){
+        click(r);assert(p.input.active());
+        while(*value)p.type(*value++,write);
+        p.type(13,write);assert(!p.input.active());
+    };
+    enter(ui::playDial(0).value,"250");
+    assert(std::abs(pitch(p.values())-250)<.01);
+    enter(ui::playDial(6).value,"-7.5");
+    assert(p.a[Volume]==-7.5f);
+    enter(ui::playDial(3,true).value,"25");
+    assert(p.a[VPosition]==25);
+    click(ui::variationSwitch(3));assert(!p.a[VPosition]);
+    click(ui::variationSwitch(3));assert(p.a[VPosition]==25);
+    auto badge=ui::playDial(2).cc;
+    enter(badge,"43");assert(mapped(p.a,0,43)==Firm);
+    click(badge);p.type(127,write);assert(mapped(p.a,0,43)<0);
+    click(ui::playDial(6).value);p.type('1',write);p.type(27,write);
+    assert(p.a[Volume]==-7.5f && !p.input.active());
     assert(p.letter('Q')==0&&p.letter('p')==Choke&&p.letter('m')==phraseBase+5);
     for(int i=0;i<drumCount;i++){
         if(i)assert(std::strcmp(drums[menu[i-1]].name,drums[menu[i]].name)<0);
@@ -25,11 +43,16 @@ int main(){
     int shift=p.shift;
     assert(p.down(390,715,false,-1,write)<0);
     assert(p.up(715,715,write)<0&&p.shift<shift);
-    p.down(44,730,false,-1,write);p.move(248,730,write);p.up(248,730,write);
+    auto knob=ui::articulationDial.knob;
+    p.down(knob.cx(),knob.cy(),false,-1,write);
+    p.move(knob.cx(),knob.cy()-200,write);p.up(knob.cx(),knob.cy()-200,write);
     assert(int(p.values()[Art])==Rub);
     click(ui::tab(8));click(ui::cell(1,6));assert(p.a[custom]&&p.selectedStep().art==Rub);
     click(ui::stepButton(0));click(ui::cell(1,6));
     assert(p.step==17&&p.selectedStep().velocity==100);
+    enter(ui::stepDial(ui::stepControl(0)).value,"97");
+    enter(ui::stepDial(ui::stepControl(1)).value,"-6");
+    assert(p.selectedStep().velocity==97 && p.selectedStep().ms==-6);
     p.saveMidi();FILE* f=std::fopen(p.file,"rb");
     char magic[4];assert(f&&std::fread(magic,1,4,f)==4&&std::memcmp(magic,"MThd",4)==0);
     std::fclose(f);
@@ -41,5 +64,5 @@ int main(){
     p.scene(p.pose);cuero::Mesh mesh;mesh.build(p.pose);
     assert(!mesh.triangles.empty()&&mesh.ids.size()*3==mesh.triangles.size());
     for(auto v:mesh.triangles)assert(std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z));
-    std::puts("Picker, key range, slider, kit, CC Learn, grid, MIDI export and geometry passed");
+    std::puts("Picker, key range, knobs and entry, kit, CC Learn, grid, MIDI export and geometry passed");
 }
