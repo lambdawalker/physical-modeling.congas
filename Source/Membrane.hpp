@@ -64,7 +64,7 @@ inline const Voicing* fitted(const float* p){
 }
 struct Voice {
     strikeHand::Aim strikePoint{};
-    strikeHand::Location damper{};
+    strikeHand::Location damper{},pressPoint{};
     void place(strikeHand::Location point,const float* p,double rate){
         damper=point;
         if(!alive)return;
@@ -74,9 +74,10 @@ struct Voice {
     double handLoss(int j,const float* p)const{
         double r=modes[j].root/3.831706;
         double near=shape(j,contact);
-        if(damper.face){
-            double radial=shape(j,strikeHand::Disk(damper).radius());
-            double loss=strikeHand::damping(damper,j,modes[j].m,radial);
+        auto point=damper.face?damper:pressPoint;
+        if(point.face){
+            double radial=shape(j,strikeHand::Disk(point).radius());
+            double loss=strikeHand::damping(point,j,modes[j].m,radial);
             return (28.+120*loss+6*r)*(.42+.011*p[Span]);
         }
         return (28.+120*near*near+6*r)*(.42+.011*p[Span]);
@@ -141,11 +142,16 @@ struct Voice {
         strikePoint=art==Choke?strikeHand::Aim{}:aim;
         double v=velocity/127.;
         ++count;
+        const int action=art;
+        const bool gesture=Gestures::direct(action);
+        pressPoint={};
         if(art==Choke){
             for(auto& q:m)q.loss=std::min(q.loss,std::exp(-850/rate));
             later=brush=0;env=0;alive=std::min(alive,int(rate*.024));lastArt=Choke;
-            code=((count&15)<<20)|(Choke<<7)|velocity;return;
+            code=gestures::feedback(count,false,0,Choke,velocity);return;
         }
+        constexpr int source[]={Open,Bass,Heel,Tip,OpenSlap,Press,Rub};
+        if(gesture)art=source[action-gestures::flat];
         if(point.face){
             if(point.face==strikeHand::shell)art=ShellTap;
             else if(point.face==strikeHand::rim)art=Rim;
@@ -153,9 +159,13 @@ struct Voice {
         }
         auto h=technique[art];
         auto fit=fitted(p);
-        bool slap=art==Slap||art==OpenSlap||art==MutedSlap;
+        if(gesture){
+            const auto& hand=technique[source[action-gestures::flat]];
+            h=gestures::contact(hand,h,technique[Open].r,art==Rim||art==ShellTap);
+        }
+        bool slap=gesture?action==gestures::slap:art==Slap||art==OpenSlap||art==MutedSlap;
         if(age>rate*.45||!alive)repeat=0;
-        left=p[Hand]?p[Hand]==1:art==Heel||art==Tip?true:slap?false:!(count&1);
+        left=p[Hand]?p[Hand]==1:gesture?!(count&1):art==Heel||art==Tip?true:slap?false:!(count&1);
         drift=drift*.63+randSigned()*.37;
         double fatigue=std::min(1.,repeat++/18.);
         double side=left?-1:1;
@@ -173,6 +183,18 @@ struct Voice {
                    +.002*a[Drift]*drift+.00042*side*a[Accent],.018,.987);
         if(point.face)r=point.face==strikeHand::head?
             .987*strikeHand::Disk(point).radius():.875+.108*point.y/127.;
+        if(action==gestures::press){
+            // Reapply the user's pressure envelope to the ringing head.
+            // Do not excite the air, shell or a neighboring drum.
+            pressPoint=point.face==strikeHand::head?point:strikeHand::Location{};
+            contact=r;
+            if(alive)for(int j=0;j<16;j++)m[j].sensitivity=handLoss(j,p)/rate;
+            held=at=0;
+            grip=from=.01*p[Pressure];to=.01*p[FinalGrip];
+            wait=.001*p[Delay];length=.001*p[Release];curve=p[Curve];
+            code=gestures::feedback(count,left,int(r*255),action,velocity);
+            return;
+        }
         double angle=std::clamp(vary(Angle,VAngle)*pi/180.,0.,1.48);
         double firmness=limit(.01*vary(Firm,VFirm)+.24*(v-.6));
         double area=h.area*(.35+.013*p[Span])*(1.13-.49*std::sin(angle));
@@ -248,8 +270,8 @@ struct Voice {
         burst=std::exp(-1./(rate*(.0021+(slap?.005:.0016)+.0029*area)));
         if(fit&&art==Open&&int(p[Profile])>=21)
             burst=std::exp(-1./(rate*(.006+.003*area)));
-        brush=art==Rub?int(rate*(.28-.0015*p[Slide])):0;
-        code=((count&15)<<20)|(int(left)<<19)|(int(r*255)<<11)|(art<<7)|velocity;
+        brush=(gesture?action==gestures::rub:art==Rub)?int(rate*(.28-.0015*p[Slide])):0;
+        code=gestures::feedback(count,left,int(r*255),gesture?action:art,velocity);
     }
     void couple(double impulse,const float* p,const float* a,double rate){
         if(!alive){held=grip=length=stretch=0;lastArt=Open;f0=pitch(p);tail=model(p).decay*p[Decay]*.01;contact=.01*p[Contact];tune(p,a,rate);alive=int(.6*rate);}
@@ -283,13 +305,7 @@ struct Voice {
             double white=randSigned();
             loPass+=high*(white-loPass);hiPass+=bite*(loPass-hiPass);
             transient=(loPass-hiPass)*env;env*=burst;
-            if(brush>0){
-                double u=brush/(rate*(.28-.0015*p[Slide]));
-                phase+=(105+2*p[Slide]+145*(1-u))/rate;
-                if(phase>=1){phase-=1;m[1].y-=.061*amp*std::sin(pi*limit(u));env+=.24*amp;}
-                bend+=.29*(1-limit(u));
-                --brush;
-            }
+            if(brush>0)bend+=gestures::friction(brush,phase,rate,p[Slide],amp,m[1].y,env);
         }
         double x=transient;
         for(int j=0;j<N;j++)x+=m[j].tick(loss,j<16?std::min(.35,bend):0.);

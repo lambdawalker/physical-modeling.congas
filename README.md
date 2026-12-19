@@ -4,7 +4,7 @@ A physically modeled conga family for VST3 and standalone performance. Start wit
 
 [Hear eight bars](Demos/Cuero.wav) · [Download the MIDI](Demos/Cuero.mid) · [Compare three tunings](Demos/Trios.wav) · [Player guide](Source/standalone/PLAY.txt) · [Model and measurements](docs/Model.md) · [Roadmap](docs/Roadmap.md)
 
-![Cuero's three default drums, hand controls, articulation selector and playable keyboard](Screenshots/Viewport.png)
+![Cuero's three default drums, surface controls, hand gesture selector and playable keyboard](Screenshots/Viewport.png)
 
 ## Editing controls
 
@@ -14,11 +14,31 @@ Drag a knob up or down. Click its number once to type in the displayed unit. Pre
 
 The teal knob varies the adjacent value on each hit. A depth of 25% allows a change of up to a quarter of the full range in either direction. On a 0–100 scale, 60 can become 35–85 and 95 can become 70–100. At 0% the value stays fixed. At 100% the whole range is available. Click the vertical switch to bypass variation or restore its last depth. Up is on and down is off. Existing projects keep their parameter values. Nonzero variation may sound wider than in earlier versions.
 
+## Hand gestures
+
+Select a drum and use **Hand gesture** beside the piano. Click its name to hear it. Keep the target fixed and switch between Palm and Slap, then keep Slap and move from the center to the edge. For a muted slap, raise Pressure and lengthen Hold on **Release**. Switching gestures leaves the radius, X/Y target, resting hand and pressure envelope alone.
+
+Send **CC110** on the drum channel (1–7) before playing the first key of its octave. The fixed notes below play that gesture directly on the drum channel, regardless of the current selection.
+
+| Dial | Gesture | CC110 | Fixed note | Contact |
+|---|---|---|---|---|
+| 1 | Flat fingers | 0–18 | 16 | Even finger contact, a good starting sound |
+| 2 | Palm | 19–36 | 17 | A wide, soft contact that favors low modes |
+| 3 | Heel | 37–54 | 18 | A compact strike with the base of the palm |
+| 4 | Fingertips | 55–73 | 19 | Narrow, light contact |
+| 5 | Slap | 74–91 | 20 | A sharp attack with a delayed finger snap |
+| 6 | Press | 92–109 | 21 | Reapply pressure to a ringing head without a new attack |
+| 7 | Rub | 110–127 | 22 | A short series of friction pulses controlled by Slide speed |
+
+**Press** needs a sounding head and some pressure. Try 70% Pressure, a short Hold, a 50 ms Release and zero Final pressure. Play note 16, then note 21 a moment later. A press on a silent drum stays silent.
+
+**Compatibility.** The host parameter *Hand gesture* uses zero to follow the original stroke parameter. The initial open tone is shown as Flat fingers. CC26 recalls a classic stroke with its original placement and damping. Use the gesture arrows or CC110 to resume independent control. Fixed strokes and factory phrases still play as recorded. New kits store gestures and edited steps in version 2 and can load version 1. Surface takes and exported steps use fixed notes, so later selections leave them intact.
+
 ## Play the surface
 
 Open **Surface** and choose **Head**, **Rim** or **Shell** to focus the camera. Click the instrument or set X, Y and Velocity and press **Strike**. On a head, X runs left to right and Y runs near to far, relative to the drum. The center is (64, 64). Coordinates outside the disk land on its edge. On the rim and shell, X wraps around the drum with the seam at the back and Y runs bottom to top. Drag to orbit without triggering a stroke.
 
-The teal ring marks the target and amber shows a hit. Rotation and Spread turn and separate the four modeled finger contacts. The stroke still sets the hand technique. The rim and shell select their own impact. **Place damper** lets you click a separate point on the head (purple). Click **Aim strike** to return to hitting. Try holding Pressure high and moving Damp X during a ringing hit, then vary hold and release on the Release page. Right-click the placement button to clear the point.
+The teal ring marks the target and amber shows a hit. Rotation and Spread turn and separate the four modeled finger contacts. The gesture determines how the hand contacts the selected surface. **Place damper** lets you click a separate point on the head (purple). Click **Aim strike** to return to hitting. Try holding Pressure high and moving Damp X during a ringing hit, then vary hold and release on the Release page. Right-click the placement button to clear the point.
 
 | Factory MIDI | Action |
 |---|---|
@@ -29,7 +49,7 @@ The teal ring marks the target and amber shows a hit. Rotation and Spread turn a
 | CC106, CC107 | Damp X and Y on the drum's own channel. CC1 controls pressure. |
 | CC20, CC121 | CC20 returns to the original position control. CC121 clears the channel's target and damper. |
 
-Try CC104 = 0, CC102 = 29, CC103 = 81, then note 36 at velocity 105 on channel 1. Send CC106 = 80 and CC107 = 86 with pressure applied to change the tail. Without position messages, existing MIDI uses the original model. Surface coordinates are performance gestures and do not change the kit format.
+Try CC104 = 0, CC102 = 29, CC103 = 81, then note 36 at velocity 105 on channel 1. Send CC106 = 80 and CC107 = 86 with pressure applied to change the tail. Without position messages, existing MIDI uses the original model. Surface coordinates travel in MIDI and are independent of the saved gesture.
 
 **Record MIDI** captures editor strikes, hand placement and pressure. **Stop & save** writes `~/.cuero/surface1.mid` for library slot 1, replacing that slot's previous take. Play it with the same kit, preserve channels and enable factory CCs. Learned assignments take priority. This recording is separate from the Steps pattern.
 
@@ -38,7 +58,7 @@ Try CC104 = 0, CC102 = 29, CC103 = 81, then note 36 at velocity 105 on channel 1
 1. Tap **Q** for an open conga, **A** for the low answer and **R** for a closed slap. Play **W E R E W E Q Q** as straight eighth notes. That gives you heel, toe, slap, toe, heel, toe and two open tones.
 2. Press **X** for two bars of marcha. **C V B N M** play the other five phrases. A DAW may reserve some letter keys. MIDI and the on-screen piano also work.
 3. Try **Library → Studio trio** for a higher tuning or **Stand trio** for a lower, longer ring. **Five-drum family** adds the requinto and super tumba. Loading a factory arrangement replaces the current controls and edited groove. Save the current kit first if you want to keep it.
-4. Click a drum number to select it and its computer keyboard pair. Click the profile name for the [alphabetical picker](Screenshots/Profiles.png). Drag the key bed sideways to reach high notes. The first key of each octave plays the selected articulation. Click the stroke name to audition it.
+4. Click a drum number to select it and its computer keyboard pair. Click the profile name for the [alphabetical picker](Screenshots/Profiles.png). Drag the key bed sideways to reach high notes. The first key of each octave plays the selected gesture. Click the gesture name to audition it.
 5. In **Release**, set pressure near 80%, final pressure at zero, hold near 5 ms and release near 45 ms. Compare that with a hold of 180 ms. Move CC1 during a stroke to take over damping.
 
 Drag the view to rotate or scroll to zoom. Click the drum to strike it at that point. Right-click the head for a slap. Drag a microphone to adjust angle and distance. The cube switches between the 3D rack and a lighter pad view. The other icons control vibration, hands and microphones. The Play page puts the variation controls next to their targets.
@@ -74,7 +94,7 @@ Conga, tumba and quinto start on MIDI **36**, **48** and **60**. The four additi
 | 10 | Press bend | piano or MIDI | piano or MIDI |
 | 11 | Flam | piano or MIDI | piano or MIDI |
 
-Notes **24–27** use channels 1–7 to address the drum directly. They trigger muted slap, shell tap, finger rub and fixed open in that order. Each of the 15 selector positions is also available in pad view. Choke silences residual vibration on that drum. Note-off lets it ring.
+Notes **24–27** use channels 1–7 to address the drum directly. They trigger muted slap, shell tap, finger rub and fixed open in that order. Each of the 15 classic strokes is also available in pad view. Choke silences residual vibration on that drum. Note-off lets it ring.
 
 Notes **30–35** play Marcha, Son 2-3, Son 3-2, Bolero, Cha-cha and Guaguancó. These are two-bar playing studies. The [Steps editor](Screenshots/Steps.png) uses 32 sixteenth notes per drum. Click an empty cell to insert the selected stroke, right-click to erase, then change velocity or timing. A first edit copies the current factory pattern. **Groove** switches between internal tempo and the host transport. The six trigger notes always recall the original phrases. Use the loop to hear your edited pattern.
 
@@ -86,13 +106,14 @@ Notes **30–35** play Marcha, Son 2-3, Son 3-2, Bolero, Cha-cha and Guaguancó.
 | 7, 10 | Level and pan |
 | 20, 21 | Strike radius and hand angle |
 | 22–25 | Release time, hold, final pressure, curve |
-| 26 | Articulation by `floor(value × 15 / 128)`, in selector order |
+| 26 | Recall a classic stroke by `floor(value × 15 / 128)` |
 | 27–29 | Hand choice, palm cup, finger snap |
+| 110 | Hand gesture, numbered 1–7 as above |
 | 64 | Additional damping when unassigned. Channel pressure and key pressure also damp the head. |
 
 Factory controllers follow each drum's channel. **Library → MIDI Learn** binds the next touched parameter to a CC number across channels. Up to 16 learned assignments override conflicting factory controls. **Clear MIDI assignments** restores the factory map if enabled.
 
-Library stores eight numbered kits under `~/.cuero` or the Windows user profile. They include drum settings, the grid and MIDI assignments. **Drag or save MIDI** writes a two-bar file there with the current swing and microtiming. Open notes use key 27 to play correctly when the articulation knob changes. Import it on a track that preserves MIDI channels.
+Library stores eight numbered kits under `~/.cuero` or the Windows user profile. They include drum settings, the grid and MIDI assignments. **Drag or save MIDI** writes a two-bar file there with the current swing and microtiming. Open notes use key 27 to play correctly when the gesture changes. Import it on a track that preserves MIDI channels.
 
 ## Build and verify
 
