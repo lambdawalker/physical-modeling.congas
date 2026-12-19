@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include "vendor/pulso/common/include/pm/dsp/modelling.hpp"
 #include "vendor/pulso/common/include/pm/dsp/resonators.hpp"
 #include "vendor/pulso/common/include/pm/dsp/radial_modes.hpp"
 #include "Controls.hpp"
@@ -63,6 +64,8 @@ inline const Voicing* fitted(const float* p){
     return i>=0&&i<int(std::size(fits))?fits+i:nullptr;
 }
 struct Voice {
+    pm::model::Emission radiation;
+    pm::model::Response responseModel;
     double slideOffset=0;
     strikeHand::Aim strikePoint{};
     strikeHand::Location damper{},pressPoint{};
@@ -311,7 +314,16 @@ struct Voice {
             if(brush>0)bend+=gestures::friction(brush,phase,rate,slide,amp,m[1].y,env);
         }
         double x=transient;
-        for(int j=0;j<N;j++)x+=m[j].tick(loss,j<16?std::min(.35,bend):0.);
+        radiation={transient,0,0,0};
+        for(int j=0;j<N;j++){
+            auto& mode=m[j];
+            responseModel.rotate(mode.x,mode.y,j,-mode.s);
+            double part=mode.tick(loss,j<16?std::min(.35,bend):0.);
+            x+=part;
+            if(!j)radiation.port+=part;
+            else if(j<16)radiation.body+=part;
+            else radiation.shell+=part;
+        }
         motion=std::max(motion*(1.-32/rate),std::abs(x));
         if(!--alive){for(auto& q:m)q.x=q.y=0;motion=0;}
         ++age;
