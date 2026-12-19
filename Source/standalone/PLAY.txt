@@ -10,11 +10,16 @@ CC badge, type a controller number from 0 to 119 and press Enter. Press
 Delete while editing a badge to clear its override and restore any available
 factory mapping.
 
-The teal knob varies the adjacent value on each hit. A depth of 25% allows a
-change of up to a quarter of the full range in either direction. On a 0-100
-scale, 60 can become 35-85 and 95 can become 70-100. At 0% the value stays
-fixed. At 100% the whole range is available. The small switch bypasses and
-restores the depth.
+Use Gesture, X, Y and Pressure to the left of the piano. Gesture selects
+the hand shape. X and Y place the strike. Pressure sets the damping. Set
+Velocity on Surface, Decay on Play and Microtiming on Groove. The release
+controls stay independent.
+
+Drag the amber center up or down to change a value. Drag the teal outer
+ring to change its variation, or click either number to type. At 0% the
+ring is off. A depth of 25% on a 0–100 control allows 60 to range from 35
+to 85. The engine picks a new value for each strike or movement and leaves
+the knob at its base setting.
 
 Start with Q for the conga, A for the tumba and X for two bars of marcha.
 Try W E R E W E Q Q as even eighth notes. Use the first letter of each
@@ -33,7 +38,6 @@ Drag the view to turn the drums. Scroll to zoom. Click the head, rim or
 shell to hit that point. Right-click the head for a slap.
 Drag a microphone to change its distance and angle.
 The four icons switch the 3D view to pads, vibration, hands and microphones.
-Use the small switches on Play to bypass individual amounts of variation.
 
 Hand gesture changes the hand contact. Set Position or Surface X/Y and
 Release separately. On channels 1-7, CC110 selects in equal bands.

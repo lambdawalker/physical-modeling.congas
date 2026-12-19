@@ -63,6 +63,7 @@ inline const Voicing* fitted(const float* p){
     return i>=0&&i<int(std::size(fits))?fits+i:nullptr;
 }
 struct Voice {
+    double slideOffset=0;
     strikeHand::Aim strikePoint{};
     strikeHand::Location damper{},pressPoint{};
     void place(strikeHand::Location point,const float* p,double rate){
@@ -270,6 +271,7 @@ struct Voice {
         burst=std::exp(-1./(rate*(.0021+(slap?.005:.0016)+.0029*area)));
         if(fit&&art==Open&&int(p[Profile])>=21)
             burst=std::exp(-1./(rate*(.006+.003*area)));
+        slideOffset=0;
         brush=(gesture?action==gestures::rub:art==Rub)?int(rate*(.28-.0015*p[Slide])):0;
         code=gestures::feedback(count,left,int(r*255),gesture?action:art,velocity);
     }
@@ -292,20 +294,21 @@ struct Voice {
             grip=from+(to-from)*u;
             if(u>=1)length=0;
         }
+        double slide=std::clamp(p[Slide]+slideOffset,0.,100.);
         double t=age/rate;
         double clamp=held;
         if(lastArt==Heel||lastArt==Tip||lastArt==Touch)
             clamp*=std::max(0.,1-t*7);
         double pressure=limit(grip+clamp+aftertouch);
         double loss=pressure*std::sqrt(pressure);
-        double bend=stretch+(lastArt==Press?(.17+.002*p[Slide])*std::min(1.,t*(4+.08*p[Slide])):0)+.042*grip;
+        double bend=stretch+(lastArt==Press?(.17+.002*slide)*std::min(1.,t*(4+.08*slide)):0)+.042*grip;
         stretch*=tight;
         double transient=0;
         if(brush>0||env>.000001){
             double white=randSigned();
             loPass+=high*(white-loPass);hiPass+=bite*(loPass-hiPass);
             transient=(loPass-hiPass)*env;env*=burst;
-            if(brush>0)bend+=gestures::friction(brush,phase,rate,p[Slide],amp,m[1].y,env);
+            if(brush>0)bend+=gestures::friction(brush,phase,rate,slide,amp,m[1].y,env);
         }
         double x=transient;
         for(int j=0;j<N;j++)x+=m[j].tick(loss,j<16?std::min(.35,bend):0.);

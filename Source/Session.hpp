@@ -27,7 +27,7 @@ template<class Write>void kit(int j,Write write){
     if(j>=6){
         for(int i=0;i<globalEnd;i++)if(!meter(i))write(i,spec(i).start);
         for(int i=gridStart;i<mapStart;i++)write(i,0);
-        for(int i=gestureStart;i<total;i++)write(i,0);
+        for(int i=gestureStart;i<total;i++)write(i,spec(i).start);
         if(j==6){
             write(Profile,19);write(stride+Profile,18);write(2*stride+Profile,20);
             message="Studio trio loaded";
@@ -44,7 +44,7 @@ template<class Write>void kit(int j,Write write){
     FILE* f=std::fopen(file,j==1?"w":"r");
     if(!f){message="Slot missing or unavailable";return;}
     if(j==1){
-        std::fprintf(f,"CUERO 2\n");
+        std::fprintf(f,"CUERO 3\n");
         for(int i=0;i<ccMeter;i++)std::fprintf(f,"%.9g\n",meter(i)?0:a[i]);
         for(int i=gestureStart;i<total;i++)std::fprintf(f,"%.9g\n",a[i]);
         bool failed=std::ferror(f);
@@ -52,10 +52,11 @@ template<class Write>void kit(int j,Write write){
     }
     std::array<float,total> data{};
     int version=0;
-    bool valid=std::fscanf(f,"CUERO %d",&version)==1&&(version==1||version==2);
+    bool valid=std::fscanf(f,"CUERO %d",&version)==1&&version>=1&&version<=3;
     for(int i=0;i<ccMeter&&valid;i++)
         valid=std::fscanf(f,"%f",&data[i])==1&&clean(i,data[i])==data[i];
-    if(version==2)for(int i=gestureStart;i<total&&valid;i++)
+    for(int i=Gestures::total;i<total;i++)data[i]=spec(i).start;
+    if(version>=2)for(int i=gestureStart;i<(version==2?Gestures::total:total)&&valid;i++)
         valid=std::fscanf(f,"%f",&data[i])==1&&clean(i,data[i])==data[i];
     std::fclose(f);
     if(!valid){message="Invalid kit";return;}

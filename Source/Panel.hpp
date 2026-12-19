@@ -8,7 +8,6 @@ struct Workshop {
     int current=0,page=0,last=-1,hover=-1,bar=0,step=0;
     bool threeD=true,picking=false,dirty=true,fading=false;
     float a[total]{};
-    float recall[maxSlots][7]{};
     cuero::Pose pose;
     static constexpr const char* names[]={"Play","Body","Hands","Release","Mix","Space","Player","Groove","Steps","Library","Surface"};
     static constexpr const char* letters="QWERTYUIOPASDFGHJKLZXCVBNM";
@@ -16,7 +15,7 @@ struct Workshop {
         {Tune,Decay,Firm,Position,Pressure,Angle,Volume},
         {Diameter,Height,Belly,Wood,Head,Mass,Rigidity,Port,Split},
         {Hand,Span,Cup,Snap,Rebound,Slide,SlapDelay},
-        {Contact,Release,Delay,FinalGrip,Curve,ReleaseVar,Pressure},
+        {Contact,Release,Delay,FinalGrip,Curve,Pressure},
         {Mic,Distance,Axis,Pan,Send,Bleed,Volume},
         {Master,Room,RoomSize,Coupling,Temperature,Width,Send},
         {Accent,Drift,Fatigue,VelocityCurve,Seed,Hand,Rebound},
@@ -56,6 +55,10 @@ struct Workshop {
     // On an untouched drum the dial displays Flat fingers. Capture that
     // exact contact for new edits, including rim and shell. Legacy MIDI and
     // v1 steps still go through their original surface-specific strokes.
+    std::array<int,8> surfaceDepths()const{
+        return {Depths::id(StrikeX,current),Depths::id(StrikeY,current),Depths::id(Strength,current),
+            current==bellPart?-1:Depths::id(TurnAngle,current),-1,-1,Depths::id(FingerSpread,current),base()+VPressure};
+    }
     int panelAction(int d)const{
         int action=selectedAction(a,d);
         return Gestures::drum(d)&&action==Open?int(gestures::flat):action;
@@ -69,11 +72,15 @@ struct Workshop {
         take.add(pending,key);
         select(part);
     }
+    template<class Write>void commitTarget(int d,Write write){
+        auto p=surfaces[d].aim.point;
+        write(aimId(d,0),p.x);write(aimId(d,1),p.y);write(aimId(d,2),p.face);
+    }
     int dialValue(int d)const{
         int action=panelAction(d);
         return Gestures::direct(action)?action-gestures::flat+1:0;
     }
-    int rows()const{return page==1?9:7;}
+    int rows()const{return page==1?9:page==3?6:7;}
     int base()const{return baseFor(current);}
     const float* values()const{return a+base();}
     int bank()const{return current/2*2;}
@@ -94,7 +101,15 @@ struct Workshop {
     }
     void feedback(int id,float v){
         if(v==a[id])return;
-        if(id>=gestureStart){a[id]=v;dirty=true;return;}
+        if(id>=gestureStart){
+            a[id]=v;dirty=true;
+            if(id>=Gestures::total&&id<Depths::first){
+                int d=(id-Gestures::total)/3,j=(id-Gestures::total)%3;
+                if(j<2)surfaces[d].set(j,v);
+                else surfaces[d].aim.point.face=pm::engines::strike::hand::Area(v?int(v):1);
+            }
+            return;
+        }
         if(id<slotsId&&id%stride==Pressure)take.pressure(slotOf(id),v);
         if(id>=handMeter){
             auto& surface=surfaces[id-handMeter];
@@ -170,7 +185,10 @@ struct Workshop {
     }
     template<class Write>void type(unsigned key,Write write){
         input.key(key,[&](int i,float v){
-            if(i>=firstDial)setDial(i-firstDial,v);
+            if(i>=firstDial){
+                setDial(i-firstDial,v);
+                if(i<firstDial+2)commitTarget(current,write);
+            }
             else if(i<total)write(i,clean(i,Gestures::selector(i)?std::max(1.f,v):v));
             else changeStep(i-total,v,write);
         },[&](int i,int cc){assign(i,cc,write);});
@@ -199,7 +217,7 @@ struct Workshop {
     Step selectedStep()const{return score(a,-1,current,step);}
     template<class Write>void edit(Step h,Write write){
         if(!a[custom]){
-            for(int i=Gestures::end;i<total;i++)write(i,0);
+            for(int i=Gestures::end;i<Gestures::total;i++)write(i,0);
             for(int b=0;b<maxSlots;b++)for(int s=0;s<32;s++)
                 write(grid(b,s),factoryStep(int(a[Preset]),b,s,slots(a)).pack());
             write(custom,1);
@@ -219,6 +237,7 @@ struct Workshop {
         if(drag==SurfaceDial){
             int i=target-firstDial;
             setDial(i,turn.value(y,pm::ui::HandSurface::low(i),pm::ui::HandSurface::high(i)));
+            if(i<2)commitTarget(current,write);
         }
         if(drag==Parameter){
             auto k=spec(target);
@@ -254,7 +273,7 @@ struct Workshop {
                     surface.rest=picked;restHand(pick);select(pick);
                 }
             }else{
-                surface.aim.point=picked;
+                surface.aim.point=picked;commitTarget(pick,write);
                 tap(pick,right);
             }
         }
@@ -298,7 +317,7 @@ struct Workshop {
             write(gestureId,Gestures::step(dialValue(part),reverse?-dir:dir));
             return -1;
         }
-        if(in(fire))return current*12;
+        if(in(fire))return part*12;
         auto press=[&](pm::ui::Dial dial,int i){
             if(!dial.contains(x,y))return false;
             if(learn==-2){learn=i;message="Move a controller";return true;}
@@ -308,12 +327,31 @@ struct Workshop {
             return true;
         };
         if(press(articulationDial,gestureId))return -1;
+        if(in(articulation)){
+            for(int j=1;j<4;++j){
+                int axis=j-1;
+                int var=j==3?baseFor(part)+VPressure:Depths::id(StrikeX+axis,part);
+                if(press(pm::ui::dockDial(j,true),var))break;
+                auto dial=pm::ui::dockDial(j);
+                if(j==3){press(dial,baseFor(part)+Pressure);break;}
+                if(!dial.contains(x,y))continue;
+                if(reverse){
+                    surfaces[part].set(axis,pm::ui::HandSurface{}.value(axis));
+                    if(axis<2)commitTarget(part,write);
+                }else if(!dial.start(input,firstDial+axis,x,y)){
+                    drag=SurfaceDial;target=firstDial+axis;
+                    turn={y,float(surfaces[part].value(axis))};
+                }
+                break;
+            }
+            return -1;
+        }
         if(page==surfacePage&&in(ui::side)){
             using Layout=pm::ui::HandSurface;
             auto& surface=surfaces[current];
             bool bell=current==bellPart;
             for(int j=0;j<3;j++)if(in(Layout::area(j))){
-                surface.aim.point.face=pm::engines::strike::hand::Area(j+1);
+                surface.aim.point.face=pm::engines::strike::hand::Area(j+1);commitTarget(current,write);
                 surface.placing=false;threeD=true;pose.focus=true;
                 pose.pitch=bell?(j==0?1.24f:j==1?.78f:.25f):(j==0?1.14f:j==1?.53f:.18f);
                 pose.yaw=bell?(j==0?0.f:j==1?.86f:1.45f):0.f;
@@ -327,11 +365,13 @@ struct Workshop {
             if(in(Layout::fire))tap(current,reverse);
             for(int j=0;j<8;j++){
                 if(bell&&j>=3&&j<7)continue;
-                auto dial=Layout::dial(j);
+                int var=surfaceDepths()[j];
+                if(var>=0&&press(Layout::dual(j,true),var))break;
+                auto dial=var>=0?Layout::dual(j,false):Layout::dial(j);
                 if(!dial.contains(x,y))continue;
                 if(j==7){press(dial,base()+Pressure);break;}
                 if(dial.start(input,firstDial+j,x,y))break;
-                if(reverse)setDial(j,Layout{}.value(j));
+                if(reverse){setDial(j,Layout{}.value(j));if(j<2)commitTarget(current,write);}
                 else {drag=SurfaceDial;target=firstDial+j;turn={y,float(surface.value(j))};}
                 break;
             }
@@ -345,17 +385,15 @@ struct Workshop {
                 if(spec(i).choices){
                     if(in({r.x+r.w-68,r.cy()-11,63,22}))input.begin(i,pm::ui::Entry::Controller);
                     else cycle(i);
-                }else if(learn==-2){learn=i;message="Move a controller";}
-                else press(rowDial(r),i);
+                }else{
+                    int var=i<slotsId?variationId(current,i-base()):-1;
+                    if(var>=0){
+                        if(!press(pm::ui::pairedRow(r,true),var))press(pm::ui::pairedRow(r,false),i);
+                    }else press(rowDial(r),i);
+                }
                 return -1;
             }
             int var=i+VTune-Tune;
-            if(in(variationSwitch(j))){
-                if(learn==-2){learn=var;message="Move a controller";return -1;}
-                float& old=recall[current][j];
-                if(a[var]>0){old=a[var];write(var,0);}else write(var,old?old:20);
-                return -1;
-            }
             if(press(playDial(j),i)||press(playDial(j,true),var))return -1;
         }
         if(in(ui::keyboard)){
@@ -415,7 +453,7 @@ struct Workshop {
             }
             if(in(stepButton(4)))edit({},write);
             if(in(stepButton(5))){
-                for(int i=Gestures::end;i<total;i++)write(i,0);
+                for(int i=Gestures::end;i<Gestures::total;i++)write(i,0);
                 for(int b=0;b<maxSlots;b++)for(int s=0;s<32;s++)write(grid(b,s),factoryStep(int(a[Preset]),b,s,slots(a)).pack());
                 write(custom,1);
             }

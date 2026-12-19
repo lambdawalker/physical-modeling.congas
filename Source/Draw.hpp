@@ -21,14 +21,29 @@ void piano(ui::Painter& g)const{
         }
         return {noteForAction(n),key,stroke,phrase,unused,lit,!phrase&&n/12==current};
     });
-    char label[32];snprintf(label,sizeof label,"DRUM %d",current+1);
     int part=current;
-    int i=Gestures::id(part),value=dialValue(part);
-    Piano::heading(g,label,actionName(part,panelAction(part)),
-                   value?"HAND GESTURE":"CLASSIC STROKE");
-    articulationDial.paint(g,input,i,value,1,Gestures::count,{},controller(i));
-    snprintf(label,sizeof label,"MIDI %d",noteForAction(current*12));
-    g.center({162,719,90,24},label,sand,mono);
+    bool bell=part==bellPart;
+    auto& target=surfaces[part];
+    g.frame(articulation,surface,10);
+    {
+        g.button(articulationStep(0),"<");g.button(articulationStep(1),">");
+        char label[60];
+        snprintf(label,sizeof label,"D%d · %s",part+1,actionName(part,panelAction(part)));
+        g.center(fire,label,paper,bold);
+        int id=Gestures::id(part);
+        g.center(pm::ui::dockLabel(0),"Gesture",sand);
+        articulationDial.paint(g,input,id,dialValue(part),1,Gestures::count,{},controller(id));
+    }
+    constexpr const char* names[]={"X","Y"};
+    for(int j=1;j<4;++j){
+        int axis=j-1;
+        bool grip=j==3;
+        int i=grip?baseFor(part)+Pressure:firstDial+axis;
+        int v=grip?baseFor(part)+VPressure:Depths::id(StrikeX+axis,part);
+        g.center(pm::ui::dockLabel(j),grip?(bell?"Grip":"Pressure"):names[axis],sand);
+        pm::ui::dockDial(j).paint(g,input,i,grip?a[i]:target.value(axis),grip?0:target.low(axis),grip?100:127,{grip?"%":""});
+        pm::ui::dockDial(j,true).paint(g,input,v,a[v],0,100,{"%"});
+    }
 }
 void toolbar(ui::Painter& g)const{
     using namespace ui;
@@ -156,7 +171,8 @@ void draw(ui::Painter& g,cuero::Pose&,bool,bool){
     g.button(mute,"Mute",p[Muted]);g.button(solo,"Solo",p[Solo]);
     g.frame(side,surface,11);
     if(page==surfacePage){
-        surfaces[current].paint(g,input,firstDial,base()+Pressure,values()[Pressure],current==bellPart,take);
+        auto depths=surfaceDepths();
+        surfaces[current].paint(g,input,firstDial,base()+Pressure,values()[Pressure],current==bellPart,take,a,depths.data());
         return;
     }
     if(page==8){steps(g);return;}
@@ -178,10 +194,12 @@ void draw(ui::Painter& g,cuero::Pose&,bool,bool){
         }
         if(!page){
             int var=i+VTune-Tune;
-            pm::ui::pairTitle(g,j,k.name,a[var]>0);
+            pm::ui::pairTitle(g,j,k.name);
             playDial(j,true).paint(g,input,var,a[var],0,100,{"%"},controller(var),teal);
         }else g.text(r.x,r.cy()+5,k.name,paper,bold);
-        auto dial=page?rowDial(r):playDial(j);
+        int depth=page&&i<slotsId?variationId(current,i-base()):-1;
+        if(depth>=0)pm::ui::pairedRow(r,true).paint(g,input,depth,a[depth],0,100,{"%"},controller(depth));
+        auto dial=depth>=0?pm::ui::pairedRow(r,false):page?rowDial(r):playDial(j);
         dial.paint(g,input,i,a[i],k.low,k.high,units(i),controller(i),i==base()+ReleaseVar?teal:amber);
     }
 }
