@@ -202,6 +202,7 @@ struct Voice {
             strikeHand::Disk(point).angle():strikeHand::tau*(point.x/127.-.5);
         double edge=point.face==strikeHand::head?
             pm::engines::strike::edgeOverlap(1-r,.06+.17*area):0;
+        double rotation=point.face==strikeHand::head?aim.rotation():0.;
         double normal=(.96-.23*std::sin(angle));
         later=int(rate*.001*(art==Flam?19+19*(1.-p[Rebound]*.01):
                    slap?p[SlapDelay]*(1.21-.37*v):8+.22*p[Rebound]));
@@ -222,7 +223,7 @@ struct Voice {
                 if(fit&&art==Open)distribution*=j<6?fit->weight[j]:.52;
                 double amp=tone*roll*distribution;
                 weight=amp*(point.face==strikeHand::head?pads.project(coupling):coupling(r,azimuth))*normal;
-                another=amp*coupling(limit(r+(slap?-.146:.058)),azimuth+.31+aim.rotation())*(slap&&j>2?1.72:.88);
+                another=amp*coupling(limit(r+(slap?-.146:.058)),azimuth+.31+rotation)*(slap&&j>2?1.72:.88);
             }else if(j<18){
                 weight=tone*air*(.29+.61*cup)*(1-.84*r)*(j==16?.85:.28);
                 another=weight*.64;

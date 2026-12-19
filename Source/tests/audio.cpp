@@ -154,6 +154,15 @@ static void surface(){
         b=a;b.insert(b.end()-1,{0,{185,reset,0}});
         assert(classic==play(b));
     }
+    // The secondary contact must also return to the classic angle after CC20.
+    auto radial=play({{0,{176,20,60}},{0,{144,36,105}}});
+    assert(radial==play({{0,{176,102,42}},{0,{176,108,90}},{0,{176,20,60}},{0,{144,36,105}}}));
+    for(unsigned char area:{64,127}){
+        Sequence wall={{0,{176,104,area}},{0,{144,36,105}}};
+        auto sound=play(wall);
+        wall.insert(wall.begin(),{0,{176,108,90}});
+        assert(sound==play(wall));
+    }
     // Move the resting hand during the ring. Prior samples must not change.
     b=a;b.push_back({200,{176,1,110}});
     auto fixed=play(b);
