@@ -54,6 +54,6 @@ The [fitted voicings](../Source/Membrane.hpp) adjust three companion modes and s
 
 ## Reproduce the checks
 
-From the repository root, run `scripts/test.sh` and then `python3 Source/tools/measure.py` with NumPy and SciPy installed. This drives the standalone engine renderer at 48 kHz. Supply a short local audio or video path to analyze a reference with PyAV. It prints candidate onsets, frequencies and decay estimates. Compare only like strokes and listen to the originals before changing the profile. Run `python3 Source/tools/demo.py` to rebuild the three WAVs and MIDI file with Python's standard library.
+From the repository root, run `scripts/test.sh` and then `uv run Source/tools/measure.py`. This drives the standalone engine renderer at 48 kHz. Supply a short local audio or video path to analyze a reference with PyAV. It prints candidate onsets, frequencies and decay estimates. Compare only like strokes and listen to the originals before changing the profile. Run `uv run Source/tools/demo.py` to rebuild the three WAVs and MIDI file with Python's standard library.
 
 The C++ regression suite exercises 27 profiles × 15 classic strokes, weak and strong hits, live damping, delayed contacts, choke, controller precedence, control endpoints, transport, MIDI export, variable block sizes and 22.05–192 kHz stress cases. It checks for differences when a control is active. An audible or realistic difference still needs a listening test. The optional hosted smoke test checks the actual stereo VST3 and is separate from the renderer.

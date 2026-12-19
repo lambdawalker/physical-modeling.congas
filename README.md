@@ -180,17 +180,19 @@ Library stores eight numbered kits under `~/.cuero` or the Windows user profile.
 
 ## Build and verify
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the Python tools. Run scripts with `uv run`. The first run can download the interpreter and dependencies declared in each script.
+
 Clone with `git clone --recursive` or initialize an existing checkout with `git submodule update --init --recursive`. The Linux plug-in needs a C++20 compiler, GNU Make, pkg-config, Cairo, X11/XCB, Xext, Xrandr, OpenGL and EGL development files. The Linux graphics build targets SSE4.2. The [workflow](.github/workflows/release.yml) lists the Ubuntu packages, compiler and pinned cross-build dependencies.
 
 ```sh
 make -C Source -j2 vst3
 make -C Source -j2 MULTI=1 vst3
 scripts/test.sh
-python3 scripts/check-vst3.py bin
-python3 Source/tools/demo.py
+uv run scripts/check-vst3.py bin
+uv run Source/tools/demo.py
 ```
 
-The two bundles appear under `bin/`. Run `python3 Source/tests/host.py bin/Cuero.vst3` with Pedalboard, mido and NumPy to check the hosted instrument. The C++ tests cover all profiles, stroke selection, control changes, output buses, timing, rates, kit recall and interaction geometry. [Measurement instructions](docs/Model.md) describe the optional analysis tools.
+The two bundles appear under `bin/`. Run `uv run Source/tests/host.py bin/Cuero.vst3` with Pedalboard, mido and NumPy to check the hosted instrument. The C++ tests cover all profiles, stroke selection, control changes, output buses, timing, rates, kit recall and interaction geometry. [Measurement instructions](docs/Model.md) describe the optional analysis tools.
 
 For portable builds on Linux, install the workflow toolchain and `uv`, set `DEPS` to a new temporary directory, run `Source/standalone/setup.sh` once, then `scripts/build.sh` and `packaging/linux-windows.sh`. The native macOS job combines the two architectures and checks both VST3s and the installer. Pushing to main builds artifacts. A matching version tag is required for publishing release assets. Run `scripts/site.sh` for the static listening guide and a self-contained `Downloads/Cuero-Listening-Guide.html` that works offline. The Pages workflow is a manual deployment.
 
