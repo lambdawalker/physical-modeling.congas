@@ -3,6 +3,9 @@
 #include "vendor/pulso/common/include/pm/dsp/resonators.hpp"
 #include "vendor/pulso/common/include/pm/dsp/radial_modes.hpp"
 #include "Controls.hpp"
+#include "vendor/pulso/common/include/pm/engines/strike/hand.hpp"
+#include "vendor/pulso/common/include/pm/engines/strike/excitation.hpp"
+namespace strikeHand = pm::engines::strike::hand;
 #include "vendor/pulso/common/include/pm/dsp/variation.hpp"
 
 namespace sound {
@@ -60,6 +63,24 @@ inline const Voicing* fitted(const float* p){
     return i>=0&&i<int(std::size(fits))?fits+i:nullptr;
 }
 struct Voice {
+    strikeHand::Aim strikePoint{};
+    strikeHand::Location damper{};
+    void place(strikeHand::Location point,const float* p,double rate){
+        damper=point;
+        if(!alive)return;
+        // Update only the loss weights, including while a previous hit rings.
+        for(int j=0;j<16;j++)m[j].sensitivity=handLoss(j,p)/rate;
+    }
+    double handLoss(int j,const float* p)const{
+        double r=modes[j].root/3.831706;
+        double near=shape(j,contact);
+        if(damper.face){
+            double radial=shape(j,strikeHand::Disk(damper).radius());
+            double loss=strikeHand::damping(damper,j,modes[j].m,radial);
+            return (28.+120*loss+6*r)*(.42+.011*p[Span]);
+        }
+        return (28.+120*near*near+6*r)*(.42+.011*p[Span]);
+    }
     static constexpr int N=20;
     Mode m[N];
     unsigned rng=1,code=0;
@@ -103,8 +124,7 @@ struct Voice {
             if(fit&&j>=3&&j<=5)decay=tail*(j==3?.76:.55);
             if(j==0)decay*=.63+.47*port;
             v.tune(hz,decay,rate);
-            double near=shape(j,contact);
-            v.sensitivity=(28.+120*near*near+6*r)*(.42+.011*p[Span])/rate;
+            v.sensitivity=handLoss(j,p)/rate;
         }
         m[16].tune(cavity,tail*(.26+.24*port),rate);
         m[17].tune(cavity*2.64,tail*.29,rate);
@@ -116,13 +136,20 @@ struct Voice {
         m[18].sensitivity=m[19].sensitivity=11/rate;
         air=hollow*(.22+.95*port);
     }
-    void strike(const float* p,const float* a,int art,int velocity,double rate){
+    void strike(const float* p,const float* a,int art,int velocity,double rate,strikeHand::Aim aim={}){
+        auto point=aim.point;
+        strikePoint=art==Choke?strikeHand::Aim{}:aim;
         double v=velocity/127.;
         ++count;
         if(art==Choke){
             for(auto& q:m)q.loss=std::min(q.loss,std::exp(-850/rate));
             later=brush=0;env=0;alive=std::min(alive,int(rate*.024));lastArt=Choke;
             code=((count&15)<<20)|(Choke<<7)|velocity;return;
+        }
+        if(point.face){
+            if(point.face==strikeHand::shell)art=ShellTap;
+            else if(point.face==strikeHand::rim)art=Rim;
+            else if(art==ShellTap||art==Rim)art=Open;
         }
         auto h=technique[art];
         auto fit=fitted(p);
@@ -144,6 +171,8 @@ struct Voice {
         // independent timing/position errors on top of velocity.
         double r=std::clamp(h.r+(vary(Position,VPosition)-50)*.0085
                    +.002*a[Drift]*drift+.00042*side*a[Accent],.018,.987);
+        if(point.face)r=point.face==strikeHand::head?
+            .987*strikeHand::Disk(point).radius():.875+.108*point.y/127.;
         double angle=std::clamp(vary(Angle,VAngle)*pi/180.,0.,1.48);
         double firmness=limit(.01*vary(Firm,VFirm)+.24*(v-.6));
         double area=h.area*(.35+.013*p[Span])*(1.13-.49*std::sin(angle));
@@ -168,6 +197,11 @@ struct Voice {
         // Spatially integrate the fingertip footprint and project two
         // separated contacts onto signed, persistent mode states.
         double azimuth=side*(.42+.46*angle);
+        strikeHand::Fingers pads(aim,area);
+        if(point.face)azimuth=point.face==strikeHand::head?
+            strikeHand::Disk(point).angle():strikeHand::tau*(point.x/127.-.5);
+        double edge=point.face==strikeHand::head?
+            pm::engines::strike::edgeOverlap(1-r,.06+.17*area):0;
         double normal=(.96-.23*std::sin(angle));
         later=int(rate*.001*(art==Flam?19+19*(1.-p[Rebound]*.01):
                    slap?p[SlapDelay]*(1.21-.37*v):8+.22*p[Rebound]));
@@ -187,14 +221,17 @@ struct Voice {
                     (.55+firmness)*h.bright*1.42/std::pow(modes[j].root/3.83,1.16);
                 if(fit&&art==Open)distribution*=j<6?fit->weight[j]:.52;
                 double amp=tone*roll*distribution;
-                weight=amp*coupling(r,azimuth)*normal;
-                another=amp*coupling(limit(r+(slap?-.146:.058)),azimuth+.31)*(slap&&j>2?1.72:.88);
+                weight=amp*(point.face==strikeHand::head?pads.project(coupling):coupling(r,azimuth))*normal;
+                another=amp*coupling(limit(r+(slap?-.146:.058)),azimuth+.31+aim.rotation())*(slap&&j>2?1.72:.88);
             }else if(j<18){
                 weight=tone*air*(.29+.61*cup)*(1-.84*r)*(j==16?.85:.28);
                 another=weight*.64;
             }else{
                 constexpr double color[]={1,1.17,1.38,.80,.58};
                 weight=power*color[wood(p)]*(j==18?1:.48)*(art==ShellTap?1.21:art==Rim?.66:.068*r);
+                if(point.face==strikeHand::shell||point.face==strikeHand::rim)
+                    weight*=strikeHand::wallMode(point,j-18);
+                weight+=edge*power*(j==18?.34:.24);
                 another=weight*.64;
             }
             // Never accumulate inaudible aliased motion above Nyquist.

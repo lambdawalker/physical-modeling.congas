@@ -71,5 +71,42 @@ int main(){
     p.scene(p.pose);cuero::Mesh mesh;mesh.build(p.pose);
     assert(!mesh.triangles.empty()&&mesh.ids.size()*3==mesh.triangles.size());
     for(auto v:mesh.triangles)assert(std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z));
+    Workshop live;
+    auto set=[&](int i,float v){live.feedback(i,v);};
+    auto press=[&](ui::Rect r){live.down(r.cx(),r.cy(),false,-1,set);live.up(r.cx(),r.cy(),set);};
+    press(ui::tab(10));assert(live.page==10);
+    using Layout=pm::ui::HandSurface;
+    press(Layout::dial(0).value);live.type('8',set);live.type('3',set);live.type(13,set);
+    press(Layout::record);
+    press(Layout::fire);
+    press(Layout::record);
+    assert(!live.take.bpm);
+    auto midi=std::fopen(live.file,"rb");
+    unsigned char bytes[512]{};
+    assert(midi);
+    auto n=std::fread(bytes,1,sizeof bytes,midi);
+    std::fclose(midi);
+    assert(n>30&&!std::memcmp(bytes,"MThd",4));
+    unsigned char aimX[]={0xb0,102,83};
+    assert(std::search(bytes,bytes+n,aimX,aimX+3)!=bytes+n);
+    assert(live.sendTouch&&live.pending.aim.point.x==83&&live.pending.velocity==108);
+    live.sendTouch=false;
+    press(Layout::area(0));live.pose.mics=false;
+    // Find a point on the head using projected triangles, then repeat the
+    // same click as a resting hand and as a drag that should only orbit.
+    int x=ui::stage.cx(),y=ui::stage.cy(),part=-1;
+    for(int t=ui::stage.y+10;t<ui::stage.y+ui::stage.h;t+=6){
+        part=live.hitTest(x,t);
+        if(part==0&&live.picked.face==1){y=t;break;}
+    }
+    assert(part==0&&live.picked.face==1);
+    auto location=live.picked;
+    live.down(x,y,false,part,set);live.up(x,y,set);
+    assert(live.sendTouch&&live.pending.aim.point==location);
+    live.sendTouch=false;press(Layout::place);
+    live.down(x,y,false,part,set);live.up(x,y,set);
+    assert(live.sendTouch&&!live.pending.velocity&&live.pending.aim.point==location);
+    live.sendTouch=false;live.down(x,y,false,part,set);live.move(x+30,y,set);live.up(x+30,y,set);
+    assert(!live.sendTouch);
     std::puts("Picker, key range, knobs and entry, kit, CC Learn, grid, MIDI export and geometry passed");
 }

@@ -29,9 +29,9 @@ Click the numbered slots to add or select drums. The pairs start at 1, 3,
 Click the name to pick a profile. Library offers Studio, Stand and Classic
 trios and a five-drum family. It also saves eight user kits in ~/.cuero.
 
-Drag the view to turn the drums. Scroll to zoom. Hit the center for bass,
-the head for the selected stroke or the rim for an accent. Right-click for
-a slap or a muted center. Drag a microphone to change its distance and angle.
+Drag the view to turn the drums. Scroll to zoom. Click the head, rim or
+shell to hit that point. Right-click the head for a slap.
+Drag a microphone to change its distance and angle.
 The four icons switch the 3D view to pads, vibration, hands and microphones.
 Use the small switches on Play to bypass individual amounts of variation.
 
@@ -59,3 +59,15 @@ routes pairs 1-7 to the drums and pair 8 to the room.
 
 Project and build instructions
 https://github.com/lambdawalker/physical-modeling.congas
+
+
+Surface
+Choose Head, Rim or Shell. Click in 3D or set X, Y and Velocity and press
+Strike. On Head, (64,64) is the center. On Rim and Shell, X goes around
+the drum and Y goes from bottom to top. Place damper sets a second point
+on the head. Use Pressure to hear it. Right-click Place damper to clear.
+Send CC104 (0, 64 or 127), CC102 (X) and CC103 (Y) before a note.
+CC108/109 turn and spread the fingers. CC106/107 position the damping
+hand on the drum channel. CC20 restores classic strike position. CC121
+clears both targets. Record MIDI then Stop & save writes the editor take
+to ~/.cuero/surface1.mid for slot 1. Keep channels and factory CCs on playback.
