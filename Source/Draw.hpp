@@ -74,6 +74,11 @@ void toolbar(ui::Painter& g)const{
         g.center({r.x,r.y+56,r.w,26},strokeNames[i],lit?ink:paper);
     }
     char s[96];
+    if(threeD&&keyEditor.open()){
+        keyEditor.legend(g,book(),532);
+        g.text(32,555,"Drag to position   /   MMB orbit   /   Shift + MMB pan   /   Wheel zoom",sand);
+        return;
+    }
     if(threeD&&hover<0&&panelAction(current)==gestures::press){
         g.text(32,532,"Press needs a ringing head and hand pressure",sand,bold);
     }else if(threeD&&page==surfacePage&&hover<0){
@@ -128,6 +133,14 @@ void steps(ui::Painter& g)const{
     g.button(exportMidi,"Drag or save MIDI");
 }
 void draw(ui::Painter& g,cuero::Pose& camera,bool activeNote,bool modelView){
+    if(keyEditor.open()&&modelView&&!picking){
+        keyEditor.project(g,ui::stage,book(),[&](auto& guide,pm::play::Kind kind){
+            cuero::Mesh mesh;
+            mesh.capture=true;
+            mesh.build(camera);
+            guide.patches(mesh,kind);
+        });
+    }else keyEditor.guide.clear();
     drawContent(g,camera,activeNote,modelView);
     if(stripVisible())studioPanel.paint(g,micStrip());
 }

@@ -41,7 +41,9 @@ Click the small rectangle above a key to edit it without playing it. Scroll to r
 
 Choose the drum, hand gesture, surface, pressure and release independently. Try **Salsa** on the white keys. C2 and D2 play heel and toe, E2 plays a closed slap, F2 plays an open tone on the first drum, and G2 moves the open tone to the second. The open tone uses flat fingers, no pressure, and an ellipse centered at (64, 16) with radii of 10 and 3. Its long axis follows the nearby rim.
 
-![Position and variation for the selected key](Screenshots/Execution.png)
+**Edit on the 3D model.** With the key editor open, the amber point marks the saved offset before MIDI movement. The teal area shows the variation shape, radii and angle from **Position**. Click or drag on the assigned drum to move the point without playing a note. A new click can select another playable face. A drag stays on the face where it started. Middle-drag to orbit, Shift + middle-drag to pan and scroll to zoom. If the point is hidden, rotate the model to bring it into view. Use **Copy** first to edit just this key.
+
+![A custom execution projected onto the 3D instrument and its square position map](Screenshots/Execution.png)
 
 - Select a destination or execution with the arrows to assign it, or click **Assign** to accept the displayed pair. **Silence** disables a key. **Default** restores that layout's original behavior for the key.
 - Slots 01–08 start with factory executions. Edits affect every key using that execution, even in another layout. **Copy** assigns a free slot from 09–16 to the selected key for independent editing. **Rename** accepts up to 12 printable ASCII characters. Press Enter to save. Click **Reset** twice to restore the shared execution.
