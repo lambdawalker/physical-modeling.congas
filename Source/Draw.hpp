@@ -16,7 +16,7 @@ void piano(ui::Painter& g)const{
         char key=unused?'+':k>=0?letters[k]:n%12==0?char('1'+n/12):0;
         const char* stroke=nullptr;
         if(!unused&&!phrase){
-            int art=n%12?n%12:selectedAction(a,n/12);
+            int art=n%12?n%12:panelAction(n/12);
             stroke=actionSymbol(n/12,art);
         }
         return {noteForAction(n),key,stroke,phrase,unused,lit,!phrase&&n/12==current};
@@ -24,7 +24,7 @@ void piano(ui::Painter& g)const{
     char label[32];snprintf(label,sizeof label,"DRUM %d",current+1);
     int part=current;
     int i=Gestures::id(part),value=dialValue(part);
-    Piano::heading(g,label,value?gestures::names[value]:actionName(part,selectedAction(a,part)),
+    Piano::heading(g,label,actionName(part,panelAction(part)),
                    value?"HAND GESTURE":"CLASSIC STROKE");
     articulationDial.paint(g,input,i,value,1,Gestures::count,{},controller(i));
     snprintf(label,sizeof label,"MIDI %d",noteForAction(current*12));
@@ -65,7 +65,9 @@ void toolbar(ui::Painter& g)const{
         g.center({r.x,r.y+56,r.w,26},strokeNames[i],lit?ink:paper);
     }
     char s[96];
-    if(threeD&&page==surfacePage&&hover<0){
+    if(threeD&&hover<0&&panelAction(current)==gestures::press){
+        g.text(32,532,"Press needs a ringing head and hand pressure",sand,bold);
+    }else if(threeD&&page==surfacePage&&hover<0){
         auto& target=surfaces[current];
         auto point=target.aim.point;
         snprintf(s,sizeof s,"%s   /   X %d    Y %d   /   Velocity %d",
@@ -75,7 +77,7 @@ void toolbar(ui::Painter& g)const{
         if(hover>=phraseBase)snprintf(s,sizeof s,"%s    /    Two bars    /    MIDI %d",grooves[hover-phraseBase],noteForAction(hover));
         else{
             int b=hover/12;
-            int art=hover%12?hover%12:selectedAction(a,b);
+            int art=hover%12?hover%12:panelAction(b);
             snprintf(s,sizeof s,"%s %d   /   %s   /   MIDI %d",b>=slots(a)?"Add drum":"Drum",b+1,actionName(b,art),noteForAction(hover));
         }
         g.text(32,532,s,amber,bold);
@@ -85,7 +87,7 @@ void toolbar(ui::Painter& g)const{
     auto p=values();auto& d=model(p);
     snprintf(s,sizeof s,"%s   /   %.2f in   /   %.0f Hz",d.role,diameter(p),pitch(p));
     g.text(32,555,s,teal,mono);
-    snprintf(s,sizeof s,"D%d   %s",current+1,actionName(current,selectedAction(a,current)));g.right(628,555,s,paper);
+    snprintf(s,sizeof s,"D%d   %s",current+1,actionName(current,panelAction(current)));g.right(628,555,s,paper);
     if(a[phraseMeter])g.right(628,532,grooves[int(a[phraseMeter])-1],teal);
 }
 void steps(ui::Painter& g)const{
