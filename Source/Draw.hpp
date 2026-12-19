@@ -23,7 +23,6 @@ void piano(ui::Painter& g)const{
     });
     int part=current;
     bool bell=part==bellPart;
-    auto& target=surfaces[part];
     g.frame(articulation,surface,10);
     {
         g.button(articulationStep(0),"<");g.button(articulationStep(1),">");
@@ -34,16 +33,11 @@ void piano(ui::Painter& g)const{
         g.center(pm::ui::dockLabel(0),"Gesture",sand);
         articulationDial.paint(g,input,id,dialValue(part),1,Gestures::count,{},controller(id));
     }
-    constexpr const char* names[]={"X","Y"};
-    for(int j=1;j<4;++j){
-        int axis=j-1;
-        bool grip=j==3;
-        int i=grip?baseFor(part)+Pressure:firstDial+axis;
-        int v=grip?baseFor(part)+VPressure:Depths::id(StrikeX+axis,part);
-        g.center(pm::ui::dockLabel(j),grip?(bell?"Grip":"Pressure"):names[axis],sand);
-        pm::ui::dockDial(j).paint(g,input,i,grip?a[i]:target.value(axis),grip?0:target.low(axis),grip?100:127,{grip?"%":""});
-        pm::ui::dockDial(j,true).paint(g,input,v,a[v],0,100,{"%"});
-    }
+    pointPad.paint(g,input,pointData(part));
+    int i=baseFor(part)+Pressure,v=baseFor(part)+VPressure;
+    g.center(pm::ui::dockLabel(3),bell?"Grip":"Pressure",sand);
+    pm::ui::dockDial(3).paint(g,input,i,a[i],0,100,{"%"});
+    pm::ui::dockDial(3,true).paint(g,input,v,a[v],0,100,{"%"});
 }
 void toolbar(ui::Painter& g)const{
     using namespace ui;
@@ -166,6 +160,7 @@ void draw(ui::Painter& g,cuero::Pose&,bool,bool){
         return;
     }
     toolbar(g);
+    if(pointPad.open){pointPad.paint(g,input,pointData(current),true);return;}
     snprintf(s,sizeof s,"%s    /    DRUM %d    /    CH %d",names[page],current+1,current+1);
     g.text(665,99,s,sand,bold);
     g.button(mute,"Mute",p[Muted]);g.button(solo,"Solo",p[Solo]);
