@@ -126,11 +126,13 @@ Drag the view to rotate or scroll to zoom. Click the drum to strike it at that p
 
 ## Install
 
-Get a completed [Actions build](https://github.com/lambdawalker/physical-modeling.congas/actions/workflows/release.yml) or use a [tagged release](https://github.com/lambdawalker/physical-modeling.congas/releases) when available. The `cuero-packages` artifact holds Linux and Windows installers and the three portable standalone archives. The `cuero-macos-installer` artifact contains the Mac installer. The `listening-guide` artifact opens offline in a browser. GitHub requires sign-in to download workflow artifacts.
+[Download Cuero 1.1.0](https://github.com/lambdawalker/physical-modeling.pulso.congas/releases/tag/v1.1.0) for Linux, Windows or macOS. The release includes `SHA256SUMS` for package verification.
+
+Get a completed [Actions build](https://github.com/lambdawalker/physical-modeling.pulso.congas/actions/workflows/release.yml). The `cuero-packages` artifact holds Linux and Windows installers and the three portable standalone archives. The `cuero-macos-installer` artifact contains the Mac installer. The `listening-guide` artifact opens offline in a browser. GitHub requires sign-in to download workflow artifacts.
 
 | System | Install | Standalone |
 |---|---|---|
-| Linux x86-64 | Use `sudo apt install ./Cuero-1.0.0-Linux-amd64.deb` on Debian or Ubuntu, or extract the VST3 ZIP to `~/.vst3`. Change the package path with `sudo dpkg-reconfigure cuero-congas`. | Run `cuero` or unpack the tarball and keep SDL2 beside the executable. |
+| Linux x86-64 | Use `sudo apt install ./Cuero-1.1.0-Linux-amd64.deb` on Debian or Ubuntu, or extract the VST3 ZIP to `~/.vst3`. Change the package path with `sudo dpkg-reconfigure cuero-congas`. | Run `cuero` or unpack the tarball and keep SDL2 beside the executable. |
 | Windows x64 | Run the unsigned Setup executable. Choose a writable VST3 folder your host scans. | Run Cuero from the Start menu or extract the portable ZIP with its DLL. |
 | macOS 11+ on Intel or Apple silicon | Open the DMG and run Install Cuero. The installer is ad hoc signed and unnotarized. | Run `~/Applications/Cuero.app` or unpack the universal app ZIP. |
 

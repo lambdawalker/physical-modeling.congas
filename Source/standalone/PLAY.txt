@@ -1,4 +1,4 @@
-Cuero 1.0.0   /   Tumbadoras
+Cuero 1.1.0   /   Tumbadoras
 
 Execution profiles
 Click the small rectangle above any key to choose its destination and
