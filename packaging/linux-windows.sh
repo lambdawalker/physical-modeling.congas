@@ -14,7 +14,8 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 chmod 755 "$root"
 mkdir -p "$root"/{DEBIAN,usr/lib/cuero-congas/vst3,usr/share/doc/cuero}
-install -m755 packaging/debian/{config,postinst,postrm} "$root/DEBIAN/"
+install -m755 packaging/debian/config "$root/DEBIAN/"
+sh Source/vendor/pulso/common/tools/build/debian/hooks.sh "$root" Cuero cuero-congas "$v"
 install -m644 packaging/debian/templates "$root/DEBIAN/"
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: cuero-congas
@@ -32,7 +33,7 @@ install -Dm755 Source/standalone/out/Cuero "$root/usr/lib/cuero-congas/Cuero"
 install -Dm644 "$deps/linux/libSDL2-2.0.so" "$root/usr/lib/cuero-congas/libSDL2-2.0.so.0"
 ln -s ../lib/cuero-congas/Cuero "$root/usr/bin/cuero"
 install -Dm644 packaging/cuero.desktop "$root/usr/share/applications/cuero.desktop"
-cp -r bin/{Cuero,CueroMulti}.vst3 "$root/usr/lib/cuero-congas/vst3/"
+cp -r bin/{Cuero,CueroMulti}-"$v".vst3 "$root/usr/lib/cuero-congas/vst3/"
 cp Source/standalone/PLAY.txt "$root/usr/share/doc/cuero/"
 notices="$root/usr/share/doc/cuero/copyright"
 cat Source/standalone/out/Cuero.app/Contents/Resources/Notices.txt > "$notices"
@@ -41,4 +42,4 @@ for license in Source/DPF/LICENSE Source/DPF/dgl/src/pugl-upstream/COPYING Sourc
   cat "$license" >> "$notices"
 done
 dpkg-deb --root-owner-group --build "$root" "dist/Cuero-${v}-Linux-amd64.deb"
-uv run -m zipfile -c "dist/Cuero-$v-Linux-VST3.zip" bin/{Cuero,CueroMulti}.vst3 "$notices" Source/standalone/PLAY.txt
+uv run -m zipfile -c "dist/Cuero-$v-Linux-VST3.zip" bin/{Cuero,CueroMulti}-"$v".vst3 "$notices" Source/standalone/PLAY.txt
