@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "DistrhoPlugin.hpp"
+#include "vendor/pulso/common/include/pm/vst3/identity.hpp"
 #include "Engine.hpp"
 #include "vendor/pulso/common/include/pm/midi/order.hpp"
 START_NAMESPACE_DISTRHO
@@ -27,7 +28,14 @@ public:
     const char* getLabel() const override{return "Cuero";}
     const char* getMaker() const override{return "Cuero";}
     const char* getLicense() const override{return "MIT";}
-    uint32_t getVersion() const override{return d_version(1,2,0);}
+    const char* getName() const override {
+        static const auto name = pm::vst3::display(DISTRHO_PLUGIN_NAME, getVersion());
+        return name.data();
+    }
+    int64_t getUniqueId() const override {
+        return pm::vst3::id(getVersion(), DISTRHO_PLUGIN_NUM_OUTPUTS > 2);
+    }
+    uint32_t getVersion() const override{return d_version(1,3,0);}
 #ifdef CUERO_MULTI
     void initPortGroup(uint32_t i,PortGroup& g) override{
         const char* names[]={"Drum_1","Drum_2","Drum_3","Drum_4","Drum_5","Drum_6","Drum_7","Room","Mic_B_1","Mic_B_2","Mic_B_3","Mic_B_4","Mic_B_5","Mic_B_6","Mic_B_7"};
