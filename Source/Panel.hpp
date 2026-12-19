@@ -182,7 +182,9 @@ struct Workshop {
             x.pos=x.time<.78f?((code>>11)&255)/255.f:std::clamp(.59f+(p[Position]-50)*.0085f,.02f,.98f);
         }
     }
-    int shift=0;
+    pm::ui::KeyEditor keyEditor;
+    pm::play::Book book()const{return Executions::book(a,slots(a));}
+    int shift=pm::ui::Piano::home(phraseNote);
     pm::ui::RackPiano keyboard()const{
         return {phraseNote,phraseBase,slots(a),keysPerDrum,shift};
     }
@@ -190,8 +192,8 @@ struct Workshop {
     void reveal(){
         current=std::clamp(current,0,slots(a)-1);
         rackSlots.reveal(current);
-        int j=6+current*keysPerDrum;
-        shift=current?keyboard().reveal(j,j+keysPerDrum-1):0;
+        int j=firstNote+current*keysPerDrum;
+        shift=current?keyboard().reveal(j,j+keysPerDrum-1):pm::ui::Piano::home(phraseNote);
     }
     void select(int b){current=b;reveal();dirty=true;}
     int id(int row)const{int i=list[page][row];return i<stride?base()+i:i;}
@@ -208,6 +210,7 @@ struct Workshop {
         return {k.unit,(k.high<=10||i==Master||i==base()+Volume||i==Humanize)?1:0};
     }
     template<class Write>void type(unsigned key,Write write){
+        if(keyEditor.type(key,input,book(),write)){dirty=true;return;}
         input.key(key,[&](int i,float v){
             if(i>=firstDial){
                 setDial(i-firstDial,v);
@@ -250,6 +253,7 @@ struct Workshop {
         write(grid(current,step),h.pack());
     }
     template<class Write>void move(int x,int y,Write write){
+        if(keyEditor.move(x,y,book(),write)){dirty=true;return;}
         if(drag==PointDrag){editPoint(pointPad.part,x,y,false,write);return;}
         if(drag==Idle){
             int n=pianoAt(x,y);
@@ -283,11 +287,16 @@ struct Workshop {
         }
     }
     template<class Write>int noteAt(int x,int y,Write write){
+        int midi=keyboard().indexAt(x,y);
+        auto r=book().route(midi);
+        if(r.silent())return -1;
+        if(r.assigned())return 128+midi;
         int n=pianoAt(x,y);
         if(n>=12*slots(a)&&n<phraseBase)write(slotsId,n/12+1);
         return n;
     }
     template<class Write>int up(int x,int y,Write write){
+        keyEditor.drag=-1;
         int n=-1;
         if(drag==Rail||drag==Tap||drag==Scroll)move(x,y,write);
         if(drag==Tap&&!moved&&ui::keys.contains(x,y))n=noteAt(downX,downY,write);
@@ -320,6 +329,11 @@ struct Workshop {
             for(int j=0;j<drumCount;j++)if(in(choice(j)))write(base()+Profile,menu[j]);
             picking=false;return -1;
         }
+        if(int midi=keyboard().configAt(x,y);midi>=0){
+            keyEditor.choose(midi,midi>=firstNote&&midi<firstNote+slots(a)*12?(midi-firstNote)/12:current);
+            pointPad.open=false;return -1;
+        }
+        if(keyEditor.down(x,y,reverse,input,book(),write))return -1;
         if(editPoint(current,x,y,true,write))return -1;
         if(in(profileName)){picking=true;return -1;}
         if(in(profile)){write(base()+Profile,stepProfile(int(values()[Profile]),x<profileName.x?-1:1));return -1;}
