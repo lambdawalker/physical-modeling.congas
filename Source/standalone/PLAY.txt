@@ -18,7 +18,7 @@ restores the depth.
 
 Start with Q for the conga, A for the tumba and X for two bars of marcha.
 Try W E R E W E Q Q as even eighth notes. Use the first letter of each
-row to audition the selected articulation. P and Z choke a ringing head.
+row to audition the selected gesture. P and Z choke a ringing head.
 
   Q W E R T Y U I O P    first drum of the visible pair
   A S D F G H J K L Z    second drum
@@ -35,6 +35,12 @@ Drag a microphone to change its distance and angle.
 The four icons switch the 3D view to pads, vibration, hands and microphones.
 Use the small switches on Play to bypass individual amounts of variation.
 
+Hand gesture changes the hand contact. Set Position or Surface X/Y and
+Release separately. On channels 1-7, CC110 selects in equal bands.
+Notes 16-22 play flat fingers, palm, heel, fingertips, slap, press and
+rub directly. Press needs a ringing drum and pressure above zero.
+CC26 restores classic strokes. Use CC110 to return to gestures.
+
 MIDI notes 36-119 are seven chromatic octaves. Per octave the offsets are
 0 selected stroke (initially open), 1 heel, 2 toe, 3 closed slap, 4 bass,
 5 muted tone, 6 open slap, 7 touch, 8 rim, 9 choke, 10 press bend, 11 flam.
@@ -45,7 +51,7 @@ hosts that use different names for middle C. Note-off lets the drum decay.
 
 Each drum listens to controllers on the corresponding channel. CC1 sets hand
 pressure. CC20 moves the strike and CC21 changes angle. CC22-25 control
-opening time, hold, final pressure and curve. CC26 selects one of 15 strokes
+opening time, hold, final pressure and curve. CC26 recalls one of 15 strokes
 in equal bands. CC27-29 set hand, cup and snap. CC7 and CC10 set level and
 pan. CC64 or pressure damps a head. Custom assignments take priority.
 To learn a CC, choose Library > MIDI Learn, touch a control, then move a knob.
