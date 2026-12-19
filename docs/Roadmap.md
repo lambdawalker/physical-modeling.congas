@@ -2,7 +2,13 @@
 
 [Player guide](../README.md) · [Current sound model and measurements](Model.md)
 
-These 22 proposals explore how a conguero shapes a phrase with both hands. The first five focus on the sound and feel of playing. The remaining ideas cover the instrument, performance tools and recording. Each proposal is open for experimentation.
+These 22 proposals explore how a conguero shapes a phrase with both hands. The first five focus on the sound and feel of playing. The remaining ideas cover the instrument, performance tools and recording. The list records the original research questions. Some now have working controls.
+
+## What you can play today
+
+[Model + I/O](../README.md#modeling-and-capture) gives the hands separate strength, scatter and touch. Alternate chooses hands by timing. The damper pad applies one resting contact. A full reach solver and individually tracked fingers remain open questions. Humidity and Wear adjust the material model. Player styles include Relaxed and Aggressive.
+
+A and B already have independent pickup settings and [Multi returns](../README.md#cuero-multi-routing). Inspect displays the spectrum and illustrates membrane modes. The [offline lab](https://github.com/lambdawalker/physical-modeling.pulso/blob/main/docs/escenario.md) compares references and the [shared stage](https://github.com/lambdawalker/physical-modeling.pulso/blob/main/docs/escenario.md#build-and-listen) supplies room and overhead mics. The proposals below go further than those tools.
 
 ## First five priorities
 

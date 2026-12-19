@@ -1,0 +1,22 @@
+{
+  "title": "Start with a marcha",
+  "keys": "W E R E W E Q Q",
+  "phrase": "On the first drum, play even eighth notes at 90 BPM. Use MIDI 37, 38, 39, 38, 37, 38, 36, 36. Listen for the closed slap and two ringing open tones.",
+  "stop": "Press P (45) to choke the first head. Add a low answer on A (48) before repeating the phrase.",
+  "alt": "Cuero editor showing three congas and the playing controls",
+  "steps": [
+    [
+      "Separate touch and aim",
+      "Use Flat fingers and strike near the outer head. Keep your aim fixed. Set the final pressure to zero, then lengthen the hold in Release."
+    ],
+    [
+      "Move the resting hand",
+      "In Bodies, select Part 1, play MIDI 36 and raise Pressure. Drag the damper toward the rim. The strike point on the key stays in place."
+    ],
+    [
+      "Play two hands",
+      "In Player enable Two hands and Alternate. Compare left and right touch on repeated eighths. Set both strengths equal to isolate the effect of touch."
+    ]
+  ],
+  "pairs": "Drums 1–7 use pairs 1–7."
+}
