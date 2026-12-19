@@ -4,7 +4,7 @@
 #include "EditorLayout.hpp"
 #include "vendor/pulso/common/include/pm/ui/hand_surface.hpp"
 struct Workshop {
-    pm::ui::StudioPanel studioPanel{total,ui::stage,false,.45f,2.1f};
+    pm::ui::StudioPanel studioPanel{total,ui::stage,false,.45f,2.1f,pm::model::conga,total+int(pm::dsp::studio::microphone)+int(pm::dsp::studio::extension(maxSlots))};
     bool stripVisible()const{return !picking&&!pointPad.open&&!keyEditor.open();}
     pm::ui::MicStrip micStrip()const{
         int i=base()+Mic,j=base()+Distance,k=base()+Axis;

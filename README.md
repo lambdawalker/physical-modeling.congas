@@ -16,7 +16,7 @@ Open **Mic + FX** in the upper left of the viewport. The microphone follows the 
 
 Start at the same distance and angle when comparing models. Turn a knob by dragging vertically or click its number, type a value and press Enter. Use **Bypass FX** to compare processing while keeping the mic and the existing room sound.
 
-Low cut, tone and compression operate on each source with shared settings. Reverb adds a stereo tail with adjustable decay. Echo has time in milliseconds and feedback. Both returns start at zero. In Multi, listen to the Room output for the returns. The new controls are available for host automation.
+Low cut, tone and compression operate on each source with shared settings. Reverb adds a stereo tail with adjustable decay. Echo has time in milliseconds and feedback. Both returns start at zero. In either split mode, listen to the Room output for the returns. The new controls are available for host automation.
 
 In 3D, drag the middle mouse button to orbit, hold Shift while dragging it to pan, and use Ctrl with the middle button or the wheel to zoom. Home resets the view when the editor has keyboard focus. Left and right buttons retain the playing gestures.
 
@@ -126,17 +126,17 @@ Drag the view to rotate or scroll to zoom. Click the drum to strike it at that p
 
 ## Install
 
-[Download Cuero 1.1.0](https://github.com/lambdawalker/physical-modeling.pulso.congas/releases/tag/v1.1.0) for Linux, Windows or macOS. The release includes `SHA256SUMS` for package verification.
+[Download Cuero](https://github.com/lambdawalker/physical-modeling.pulso.congas/releases/latest) for Linux, Windows or macOS. The release includes `SHA256SUMS` for package verification.
 
 Get a completed [Actions build](https://github.com/lambdawalker/physical-modeling.pulso.congas/actions/workflows/release.yml). The `cuero-packages` artifact holds Linux and Windows installers and the three portable standalone archives. The `cuero-macos-installer` artifact contains the Mac installer. The `listening-guide` artifact opens offline in a browser. GitHub requires sign-in to download workflow artifacts.
 
 | System | Install | Standalone |
 |---|---|---|
-| Linux x86-64 | Use `sudo apt install ./Cuero-1.1.0-Linux-amd64.deb` on Debian or Ubuntu, or extract the VST3 ZIP to `~/.vst3`. Change the package path with `sudo dpkg-reconfigure cuero-congas`. | Run `cuero` or unpack the tarball and keep SDL2 beside the executable. |
+| Linux x86-64 | Use `sudo apt install ./Cuero-1.2.0-Linux-amd64.deb` on Debian or Ubuntu, or extract the VST3 ZIP to `~/.vst3`. Change the package path with `sudo dpkg-reconfigure cuero-congas`. | Run `cuero` or unpack the tarball and keep SDL2 beside the executable. |
 | Windows x64 | Run the unsigned Setup executable. Choose a writable VST3 folder your host scans. | Run Cuero from the Start menu or extract the portable ZIP with its DLL. |
 | macOS 11+ on Intel or Apple silicon | Open the DMG and run Install Cuero. The installer is ad hoc signed and unnotarized. | Run `~/Applications/Cuero.app` or unpack the universal app ZIP. |
 
-Rescan the chosen VST3 folder. **Cuero** mixes stereo. **Cuero Multi** sends drums 1–7 to stereo pairs 1–7 and the wet room to pair 8. Enable extra buses in the DAW. Both editions share the same controls. Standalone MIDI uses ALSA, WinMM or Core MIDI. The standalone app requests stereo audio at 48 kHz.
+Rescan the chosen VST3 folder. **Cuero** mixes stereo. In By instrument mode, **Cuero Multi** sends drums 1–7 to stereo pairs 1–7 and the wet room to pair 8. Enable extra buses in the DAW. Both editions share the same controls. Standalone MIDI uses ALSA, WinMM or Core MIDI. The standalone app requests stereo audio at 48 kHz.
 
 ## Note map
 
@@ -199,3 +199,11 @@ Built with [DPF](https://github.com/DISTRHO/DPF), [bgfx](https://github.com/bkar
 ## Shared Pulso dependencies
 
 After cloning or pulling, run `git submodule update --init --recursive` from this repository. The product pins [Common](https://github.com/lambdawalker/physical-modeling.pulso.common) for DSP, MIDI, editor and build code and [Art](https://github.com/lambdawalker/physical-modeling.pulso.art) for procedural 3D models. Both are build-time dependencies under `Source/vendor/pulso/`. No separate library installation is needed to play the instrument.
+
+## Modeling and capture
+
+Open **Model + I/O** next to **Mic + FX**. Membrane tension, hand contact and the damper interact with the existing drum coupling.
+
+**Cuero Multi** starts on **One mix**. Only the first stereo pair sounds. In Outputs, click the route to switch to **By instrument** for the existing part pairs and Room on pair 8, or **By mic** to add the B capsules on pairs 9–15. The Multi build exposes 15 pairs. Enable the corresponding returns in your DAW and try the Live stage preset to activate both pickups. Use By instrument when reopening a project that used the previous split layout.
+
+See the [model controls, supported features and WAV import guide](https://github.com/lambdawalker/physical-modeling.pulso.common/blob/0aca614f80cff1e8d0ef3df60930ab6a4f71e07e/docs/Modeling.md).
