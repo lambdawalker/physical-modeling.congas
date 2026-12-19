@@ -171,7 +171,8 @@ struct Workshop {
         g.frame(ui::caption,ui::well,6);g.center(ui::caption,txt,ui::amber,ui::bold);
     }
     void scene(cuero::Pose& camera){
-        camera.count=slots(a);camera.selected=current;
+        camera.idleTarget=!keyEditor.open();
+        camera.count=slots(a);camera.selected=keyEditor.open()?keyEditor.selection(book()).part:current;
         for(int b=0;b<camera.count;b++){
             auto& x=camera.drums[b];auto p=a+baseFor(b);
             x.r=diameter(p)/12;x.h=height(p)/6;
@@ -186,7 +187,7 @@ struct Workshop {
             if(x.art==gestures::press)x.art=Choke;
             if(x.art==gestures::rub)x.art=14;
             x.force=(code&127)/127.f;
-            surfaces[b].pose(x,b==current&&page==surfacePage,b==bellPart);
+            surfaces[b].pose(x,!keyEditor.open()&&b==current&&page==surfacePage,b==bellPart);
             x.pos=x.time<.78f?((code>>11)&255)/255.f:std::clamp(.59f+(p[Position]-50)*.0085f,.02f,.98f);
         }
     }
@@ -341,7 +342,9 @@ struct Workshop {
             keyEditor.choose(midi,midi>=firstNote&&midi<firstNote+slots(a)*12?(midi-firstNote)/12:current);
             pointPad.open=false;return -1;
         }
-        if(keyEditor.down(x,y,reverse,input,book(),write))return -1;
+        bool viewControl=false;
+        for(int j=0;j<7;++j)viewControl|=in(toggle(j));
+        if(keyEditor.down(x,y,reverse,input,book(),write,viewControl))return -1;
         if(editPoint(current,x,y,true,write))return -1;
         if(in(profileName)){picking=true;return -1;}
         if(in(profile)){write(base()+Profile,stepProfile(int(values()[Profile]),x<profileName.x?-1:1));return -1;}
