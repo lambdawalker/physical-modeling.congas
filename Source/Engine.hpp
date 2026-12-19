@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include "vendor/pulso/common/include/pm/dsp/studio.hpp"
+#include "vendor/pulso/common/include/pm/dsp/radiation.hpp"
 #include <bitset>
 #include "Patterns.hpp"
 #include "Membrane.hpp"
@@ -7,6 +9,7 @@
 #include "vendor/pulso/common/include/pm/dsp/room.hpp"
 #include "vendor/pulso/common/include/pm/audio/event_queue.hpp"
 struct Engine {
+    pm::dsp::studio::Rack<maxSlots> studio{.96,.97,.82};
     pm::audio::EventQueue<strikeHand::Touch,64> auditions;
     strikeHand::Aim aims[16]{};
     // Strike coordinates follow the note channel. A resting hand belongs
@@ -43,7 +46,7 @@ struct Engine {
     int previousClock=0;
     float phraseVelocity=1;
     double lastRate=0;
-    struct Channel {double l,r,lp,send,gain,bleed;};
+    struct Channel {double l,r,send,gain,bleed;};
     Channel mix[maxSlots]{};
     double master=0,room=0;
     int nextStep[maxSlots]{};
@@ -56,9 +59,11 @@ struct Engine {
     void stopPhrase(){a[phraseMeter]=0;hostPhrase=false;groove=0;a[stepMeter]=0;}
     void resetVoice(int b){
         human[b].seed(unsigned(a[Seed]),b);
+        studio.reset(b);
         voices[b]=sound::Voice{};voices[b].seed(unsigned(a[Seed]),b);
     }
     void activate(){
+        studio.clear();
         displacement.reset();
         for(auto& aim:aims)aim={};
         for(int b=0;b<maxSlots;b++)resetVoice(b);
@@ -92,6 +97,7 @@ struct Engine {
         a[i]=v;
     }
     void route(double rate){
+        studio.begin(rate);
         space.setup(rate,int(a[RoomSize]));
         master=sound::gain(a[Master])*.39;
         room=a[Room]*.006;
@@ -104,11 +110,16 @@ struct Engine {
             q.l=std::sqrt(.5-.5*pan);q.r=std::sqrt(.5+.5*pan);
             double axis=std::cos(p[Axis]*sound::pi/180);
             double distance=p[Distance];
-            q.gain=(p[Muted]||(solo&&!p[Solo]))?0:sound::gain(p[Volume])*(.68+.32*axis)*41/(distance+20);
-            constexpr double cutoff[]={8100,15300,4500};
-            q.lp=1-std::exp(-2*sound::pi*cutoff[int(p[Mic])]*(.38+.62*axis)/(rate*(.79+.009*distance)));
+            q.gain=(p[Muted]||(solo&&!p[Solo]))?0:sound::gain(p[Volume])*(studio.physical(d)?1:(.68+.32*axis)*41/(distance+20));
+            studio.prepare(d,int(p[Mic])+1,distance,p[Axis]);
+            if(!studio.field.input[d].scene.half.x)radiate(d,p,{});
             q.send=.01*p[Send];q.bleed=.0025*p[Bleed];
         }
+    }
+    void radiate(int b,const float* p,strikeHand::Aim aim){
+        auto q=aim.point;
+        double x=q.face?q.x/127.:.5,y=q.face?q.y/127.:.5-.5*p[Position]*.01;
+        studio.emit(b,pm::acoustic::drum(diameter(p)*1.27,height(p)*2.54,q.face,x,y));
     }
     void hit(int b,int art,int velocity,double rate,strikeHand::Aim aim={},const pm::play::Profile* execution=nullptr){
         if(b<0||b>=slots(a)||!velocity)return;
@@ -140,6 +151,7 @@ struct Engine {
         }
         velocity=rng.midi(velocity,depth(Strength),1);
         voices[b].strike(patch,a,art,velocity,rate,aim);
+        if(art!=Choke&&art!=gestures::press)radiate(b,patch,aim);
         if(art!=gestures::press&&art!=Choke)voices[b].slideOffset=patch[Slide]-a[baseFor(b)+Slide];
         if(art!=Choke&&art!=gestures::press&&a[Coupling]>0)for(int d=0;d<slots(a);d++)if(d!=b)
             voices[d].couple(.00115*a[Coupling]*velocity/127./(1+std::abs(d-b)),a+baseFor(d),a,rate);
@@ -170,7 +182,7 @@ struct Engine {
         double bpm=0,inc=0;
         bool running=false;
         auto update=[&](int frame){
-            route(rate);
+            studio.bpm=hostBpm>0?hostBpm:a[Bpm];route(rate);
             bool sync=a[ClockMode]==2&&hostBpm>0;
             running=a[ClockMode]==1||(sync&&playing);
             bpm=(sync||(a[phraseMeter]&&hostBpm>0&&a[ClockMode]!=1))?std::clamp(hostBpm,20.,400.):a[Bpm];
@@ -200,7 +212,7 @@ struct Engine {
                     if(k==123||k==120){
                         stopPhrase();
                         for(int d=0;d<slots(a);d++)if(voices[d].alive)hit(d,Choke,100,rate);
-                        if(k==120){space={};space.setup(rate,int(a[RoomSize]));}
+                        if(k==120){space={};studio.clear();route(rate);}
                         update(t);continue;
                     }
                     if(k==121){spatialCC(ch,k,v,rate);continue;}
@@ -265,23 +277,27 @@ struct Engine {
             int n=slots(a);
             for(int d=0;d<n;d++){
                 auto& q=mix[d];auto& voice=voices[d];
-                if(!voice.alive){voice.micLP=0;continue;}
-                double value=voice.tick(a+baseFor(d),rate);
-                voice.micLP+=q.lp*(value-voice.micLP);
-                sum+=dry[d]=q.gain*voice.micLP;
+                // Let the mic and compressor settle silently after a choke.
+                if(!voice.alive&&!studio.physical(d)){studio.process(d,0);continue;}
+                double value=voice.alive?voice.tick(a+baseFor(d),rate):0;
+                sum+=dry[d]=q.gain*studio.process(d,value);
             }
             for(int d=0;d<n;d++){
                 auto& q=mix[d];
                 if(!q.gain)continue;
                 double x=master*(dry[d]+q.bleed*(sum-dry[d]));
                 send+=x*q.send;
-                if(multi){out[2*d][t]=protect(x*q.l);out[2*d+1][t]=protect(x*q.r);}
+                if(multi){double u=x*q.l,v=x*q.r;studio.limit(u,v,d);out[2*d][t]=protect(u);out[2*d+1][t]=protect(v);}
                 l+=x*q.l;r+=x*q.r;
             }
             double wl=0,wr=0;space.tick(float(send),wl,wr,rate);
-            if(multi){out[14][t]=protect(wl*room);out[15][t]=protect(wr*room);}
-            else {out[0][t]=protect(l+room*wl);out[1][t]=protect(r+room*wr);}
-            peak=std::max({peak,std::abs(l+room*wl),std::abs(r+room*wr)});
+            wl*=room;wr*=room;
+            studio.wet.add(.5*(l+r),wl,wr);
+            if(multi)studio.limit(wl,wr);
+            else {l+=wl;r+=wr;studio.limit(l,r);wl=wr=0;}
+            if(multi){out[14][t]=protect(wl);out[15][t]=protect(wr);}
+            else {out[0][t]=protect(l+wl);out[1][t]=protect(r+wr);}
+            peak=std::max({peak,std::abs(l+wl),std::abs(r+wr)});
         }
         a[Peak]=protect(peak);
     }
